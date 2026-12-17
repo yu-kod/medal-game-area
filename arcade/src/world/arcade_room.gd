@@ -36,6 +36,12 @@ const LENDER_FROM_WALL := 5.2
 ## 隣の台の列(z = 2)より手前、通路の入口側に置く。
 const LENDER_Z := 14.0
 
+## メダル計数機。貸機の隣に並べる。預かりメダル(設計書 8 章)を入れる機械で、今は飾り。
+## 実機は全高 1.3m 前後。
+const COUNTER_HEIGHT := 13.0
+## 貸機の中心からの間隔。貸機と計数機の幅(各 700mm 前後)に隙間を足した値。
+const COUNTER_GAP := 8.0
+
 var _rng := RandomNumberGenerator.new()
 
 
@@ -56,6 +62,11 @@ static func lender_origin(side: float) -> Vector3:
 	return Vector3(side * (HALF_WIDTH - LENDER_FROM_WALL), FLOOR_Y, LENDER_Z)
 
 
+## 計数機の設置位置。貸機の隣(手前側)に並べ、向きは貸機と同じ。
+static func counter_origin(side: float) -> Vector3:
+	return lender_origin(side) + Vector3(0.0, 0.0, COUNTER_GAP)
+
+
 ## 貸機の向き。壁を背にして、店の中央(x = 0)へ前面を向ける。
 static func lender_yaw(side: float) -> float:
 	return PropModels.TRIPO_FRONT_YAW - side * PI * 0.5
@@ -67,6 +78,7 @@ func _ready() -> void:
 	_build_ceiling_lights()
 	_build_neighbours()
 	_build_lenders()
+	_build_counters()
 
 
 func _build_shell() -> void:
@@ -212,5 +224,19 @@ func _build_lenders() -> void:
 			scene,
 			LENDER_HEIGHT,
 			lender_origin(side),
+			lender_yaw(side)
+		)
+
+
+## 貸機の隣のメダル計数機。飾りで、預かりメダルの機能とはつながっていない。
+func _build_counters() -> void:
+	var scene := load(PropModels.COUNTER) as PackedScene
+	for side in [-1.0, 1.0]:
+		PropModels.place(
+			self,
+			"MedalCounter%s" % ("L" if side < 0.0 else "R"),
+			scene,
+			COUNTER_HEIGHT,
+			counter_origin(side),
 			lender_yaw(side)
 		)

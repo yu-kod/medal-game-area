@@ -9,6 +9,9 @@
 | `arcade_cabinet.glb` | 隣の台(通路の両脇と奥) | `01a2824a-597d-7ee6-99a0-dc90fadddd29` | Text to Model, HD v3.1, PBR テクスチャ, 面数上限 20,000 |
 | `medal_lender.glb` | 左右の壁際のメダル貸機 | `01a2828f-ba24-7f12-9511-d23c23d84b18` | Text to Model, HD v3.1, PBR テクスチャ, 面数上限 15,000 |
 | `medal_cup.glb` | 各席の受け皿の右脇の棚 | `01a28293-cb89-74a0-9481-be1e488e4634` | Text to Model, HD v3.1, PBR テクスチャ, 面数上限 5,000 |
+| `pusher_front_panel.glb` | プッシャー筐体の受け皿より下の前面 | `01a283f3-62be-7175-a4fd-48d7e65eba9f` | Text to Model, HD v3.1, PBR テクスチャ, 面数上限 10,000 |
+| `tower_topper.glb` | 島の中央塔の冠の上 | `01a283f2-fa04-7a8b-8d89-5897f36f755a` | Text to Model, HD v3.1, PBR テクスチャ, 面数上限 15,000 |
+| `medal_counter.glb` | 貸機の隣のメダル計数機 | `01a283f2-f9eb-7b36-a654-4ea7d06fdfae` | Text to Model, HD v3.1, PBR テクスチャ, 面数上限 15,000 |
 
 メダルカップは 1 回目(「半透明の青いカップ」で指示)が、側面にメダルの凹凸が焼き込まれた
 暗い塊になったので作り直した。**Tripo に「半透明」を頼むと中身を表面に描こうとする。**
@@ -25,4 +28,5 @@
 
 - 書き出しは**高さ 1・底面中心が原点**に正規化されている。実寸は `PropModels.place()` が Spec の高さに合わせて拡縮する
 - 筐体と貸機は**前面が +X**を向いて出てくる(Tripo の書き出しはこの向きが基本らしい)。`PropModels.TRIPO_FRONT_YAW` で -90° 回して +Z に揃える
+- 前面パネルは「薄い板」と頼んでも箱状で出てきた。`PropModels.fit()` で筐体の前面の箱に軸ごとに合わせて潰している
 - 当たり判定は持たせていない。見た目だけ

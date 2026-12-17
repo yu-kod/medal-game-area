@@ -428,6 +428,25 @@ static func cup_origin() -> Vector3:
 	)
 
 
+# --- 前面パネル ---
+#
+# 受け皿より下の前面(PusherShell の CabinetApron)に被せる、見た目だけのパネル。
+# 箱(当たり判定)はそのまま残し、その手前に薄く重ねる。モデルは PropModels.FRONT_PANEL。
+
+## 前面の箱の上端。受け皿の床から 20mm 下。PusherShell の CabinetApron と共有する。
+const APRON_Y_TOP := TRAY_FLOOR_Y - 0.2
+## パネルの厚み。箱の手前にこれだけ張り出す。
+const FRONT_PANEL_DEPTH := 0.15
+
+
+## パネルが収まる箱。筐体の幅いっぱい、床から前面の箱の上端まで。
+static func front_panel_box() -> AABB:
+	return AABB(
+		Vector3(-CABINET_HALF_WIDTH, CABINET_Y_BOTTOM, CABINET_Z_FRONT),
+		Vector3(CABINET_HALF_WIDTH * 2.0, APRON_Y_TOP - CABINET_Y_BOTTOM, FRONT_PANEL_DEPTH)
+	)
+
+
 # --- 島(マルチステーション) ---
 #
 # 日本のメダルプッシャーは単体筐体ではなく、中央のタワーを 4 席または 6 席が
@@ -448,6 +467,9 @@ const TOWER_CROWN_Y_TOP := 17.0
 ## 発光帯は席の天板(GLASS_Y_TOP)より上に置く。下げると台に隠れる。
 const TOWER_BAND_Y_BOTTOM := 8.2
 const TOWER_BAND_Y_TOP := 10.8
+## 冠の上に載せる金のメダルの飾り(PropModels.TOWER_TOPPER)の高さ。350mm。
+## 天井の蛍光灯の下に収める。
+const TOWER_TOPPER_HEIGHT := 3.5
 
 
 ## 島の中心から席の原点までの距離。

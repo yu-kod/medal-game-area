@@ -17,6 +17,7 @@ static func build(parent: Node3D, simulated := true) -> void:
 	_build_tray(parent)
 	_build_glass(parent)
 	_build_housing(parent)
+	_build_front_panel(parent)
 	_build_house_lights(parent, simulated)
 
 
@@ -101,6 +102,17 @@ static func _build_tray(parent: Node3D) -> void:
 		)
 
 
+## 前面の箱に被せる見た目だけのパネル。箱の当たり判定はそのまま残す。
+static func _build_front_panel(parent: Node3D) -> void:
+	PropModels.fit(
+		parent,
+		"FrontPanel",
+		load(PropModels.FRONT_PANEL),
+		PusherSpec.front_panel_box(),
+		PropModels.TRIPO_FRONT_YAW
+	)
+
+
 ## 前面ガラス。フィールドとプレイヤーのあいだ。
 ## メダルが台の外へ飛び出すのを止める実体でもあるので、当たり判定を持たせる。
 static func _build_glass(parent: Node3D) -> void:
@@ -158,7 +170,7 @@ static func _build_housing(parent: Node3D) -> void:
 	)
 
 	# 受け皿より下の前面。ここから下は機械室で、外からは開かない。
-	var apron_top := PusherSpec.TRAY_FLOOR_Y - 0.2
+	var apron_top := PusherSpec.APRON_Y_TOP
 	PropBuilder.static_box(
 		parent,
 		"CabinetApron",

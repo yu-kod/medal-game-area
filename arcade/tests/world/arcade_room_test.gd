@@ -57,3 +57,30 @@ func test_lenders_stay_below_the_ceiling() -> void:
 func test_lenders_keep_clear_of_the_neighbour_cabinets() -> void:
 	# 隣の台の列(z = 2 付近、奥行き 9 前後)と重ならない手前に置く。
 	assert_float(_placed_lender(-1.0).position.z).is_greater(2.0 + 5.0)
+
+
+func _placed_counter(side: float) -> AABB:
+	var holder: Node3D = auto_free(Node3D.new())
+	var counter := PropModels.place(
+		holder,
+		"Counter",
+		load(PropModels.COUNTER),
+		ArcadeRoom.COUNTER_HEIGHT,
+		ArcadeRoom.counter_origin(side),
+		ArcadeRoom.lender_yaw(side)
+	)
+	return PropModels.bounds(counter)
+
+
+func test_counters_stand_inside_the_walls() -> void:
+	assert_float(_placed_counter(-1.0).position.x).is_greater_equal(-ArcadeRoom.HALF_WIDTH)
+	assert_float(_placed_counter(1.0).end.x).is_less_equal(ArcadeRoom.HALF_WIDTH)
+
+
+func test_counters_do_not_overlap_the_lenders() -> void:
+	for side in [-1.0, 1.0]:
+		assert_bool(_placed_counter(side).intersects(_placed_lender(side))).is_false()
+
+
+func test_counters_stay_inside_the_room_depth() -> void:
+	assert_float(_placed_counter(-1.0).end.z).is_less(ArcadeRoom.Z_FRONT)
