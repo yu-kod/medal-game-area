@@ -408,6 +408,26 @@ const STOOL_HEIGHT := 6.50
 ## 筐体の前面から 330mm 手前。座った目線(VIEW_EYE)の真下あたりに来る。
 const STOOL_Z := CABINET_Z_FRONT + 3.30
 
+# --- メダルカップ ---
+#
+# 受け皿の右脇、払い出し口の横を塞ぐ棚(PusherShell の MouthPanel)の上面に置く。
+# 受け皿の中に置くと払い出されたメダルの物理と重なるので、必ず棚の上。
+# モデルは PropModels.CUP。見た目だけで当たり判定は持たない。
+
+## 実物のメダルカップは高さ 100mm 前後。
+const CUP_HEIGHT := 1.0
+
+
+## カップの置き場所。棚の上面(GLASS_Y_BOTTOM)の中央。
+static func cup_origin() -> Vector3:
+	var ledge_x_inner := TRAY_HALF_WIDTH + TRAY_WALL_THICKNESS
+	return Vector3(
+		(ledge_x_inner + CABINET_HALF_WIDTH) * 0.5,
+		GLASS_Y_BOTTOM,
+		(GLASS_Z + CABINET_Z_FRONT) * 0.5
+	)
+
+
 # --- 島(マルチステーション) ---
 #
 # 日本のメダルプッシャーは単体筐体ではなく、中央のタワーを 4 席または 6 席が

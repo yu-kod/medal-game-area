@@ -28,6 +28,14 @@ const NEIGHBOUR_HEIGHT_SPREAD_DOWN := 0.8
 ## 上振れを 1.8 にすると、等倍拡縮で幅も伸びて隣の台と重なる(arcade_room_test)。
 const NEIGHBOUR_HEIGHT_SPREAD_UP := 1.2
 
+## メダル貸機。左右の壁際に 1 台ずつ、壁を背にして店の中を向く。
+## 実機は全高 1.7m 前後。
+const LENDER_HEIGHT := 17.0
+## 壁から機械の中心までの距離。奥行き(約 900mm)の半分に余裕を足した値。
+const LENDER_FROM_WALL := 5.2
+## 隣の台の列(z = 2)より手前、通路の入口側に置く。
+const LENDER_Z := 14.0
+
 var _rng := RandomNumberGenerator.new()
 
 
@@ -43,11 +51,22 @@ static func bay_origin(index: int) -> Vector3:
 	return Vector3(BAY_PITCH * index, 0.0, 0.0)
 
 
+## 貸機の設置位置。side は -1 が左の壁、+1 が右の壁。
+static func lender_origin(side: float) -> Vector3:
+	return Vector3(side * (HALF_WIDTH - LENDER_FROM_WALL), FLOOR_Y, LENDER_Z)
+
+
+## 貸機の向き。壁を背にして、店の中央(x = 0)へ前面を向ける。
+static func lender_yaw(side: float) -> float:
+	return PropModels.TRIPO_FRONT_YAW - side * PI * 0.5
+
+
 func _ready() -> void:
 	_rng.seed = 4423
 	_build_shell()
 	_build_ceiling_lights()
 	_build_neighbours()
+	_build_lenders()
 
 
 func _build_shell() -> void:
@@ -181,3 +200,17 @@ func _build_neighbours() -> void:
 		lamp.omni_range = 14.0
 		lamp.shadow_enabled = false
 		cabinet.add_child(lamp)
+
+
+## 壁際のメダル貸機。飾りで、メダル購入の画面とはつながっていない。
+func _build_lenders() -> void:
+	var scene := load(PropModels.LENDER) as PackedScene
+	for side in [-1.0, 1.0]:
+		PropModels.place(
+			self,
+			"MedalLender%s" % ("L" if side < 0.0 else "R"),
+			scene,
+			LENDER_HEIGHT,
+			lender_origin(side),
+			lender_yaw(side)
+		)

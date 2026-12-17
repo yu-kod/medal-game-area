@@ -20,3 +20,40 @@ func test_neighbour_cabinets_fit_in_one_bay() -> void:
 func test_neighbour_cabinets_stay_below_the_ceiling() -> void:
 	var tallest := ArcadeRoom.NEIGHBOUR_HEIGHT + ArcadeRoom.NEIGHBOUR_HEIGHT_SPREAD_UP
 	assert_float(ArcadeRoom.FLOOR_Y + tallest).is_less(ArcadeRoom.CEILING_Y)
+
+
+func _placed_lender(side: float) -> AABB:
+	var holder: Node3D = auto_free(Node3D.new())
+	var lender := PropModels.place(
+		holder,
+		"Lender",
+		load(PropModels.LENDER),
+		ArcadeRoom.LENDER_HEIGHT,
+		ArcadeRoom.lender_origin(side),
+		ArcadeRoom.lender_yaw(side)
+	)
+	return PropModels.bounds(lender)
+
+
+func test_lenders_stand_inside_the_walls() -> void:
+	# 壁に埋まると前面しか見えず、壁から機械が生えて見える。
+	var left := _placed_lender(-1.0)
+	var right := _placed_lender(1.0)
+	assert_float(left.position.x).is_greater_equal(-ArcadeRoom.HALF_WIDTH)
+	assert_float(right.end.x).is_less_equal(ArcadeRoom.HALF_WIDTH)
+
+
+func test_lenders_face_into_the_room() -> void:
+	# 壁に背を向けて立つので、奥行き(壁から離れる向き)が幅より大きい。
+	# 前面が壁を向いていると幅と奥行きが入れ替わる。
+	var box := _placed_lender(-1.0)
+	assert_float(box.size.x).is_greater(box.size.z)
+
+
+func test_lenders_stay_below_the_ceiling() -> void:
+	assert_float(_placed_lender(1.0).end.y).is_less(ArcadeRoom.CEILING_Y)
+
+
+func test_lenders_keep_clear_of_the_neighbour_cabinets() -> void:
+	# 隣の台の列(z = 2 付近、奥行き 9 前後)と重ならない手前に置く。
+	assert_float(_placed_lender(-1.0).position.z).is_greater(2.0 + 5.0)

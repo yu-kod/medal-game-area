@@ -59,7 +59,7 @@ func test_place_turns_the_model() -> void:
 
 
 func test_bundled_models_load() -> void:
-	for path in [PropModels.STOOL, PropModels.CABINET]:
+	for path in [PropModels.STOOL, PropModels.CABINET, PropModels.LENDER, PropModels.CUP]:
 		var scene := load(path) as PackedScene
 		assert_object(scene).override_failure_message("%s が読めない" % path).is_not_null()
 

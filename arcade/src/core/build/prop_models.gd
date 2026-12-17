@@ -14,6 +14,10 @@ extends RefCounted
 const STOOL := "res://assets/models/arcade_stool.glb"
 ## 通路の両脇と奥に並ぶ、隣の台(アーケード筐体)。
 const CABINET := "res://assets/models/arcade_cabinet.glb"
+## 店の壁際のメダル貸機。
+const LENDER := "res://assets/models/medal_lender.glb"
+## 受け皿の脇に置くメダルカップ。
+const CUP := "res://assets/models/medal_cup.glb"
 
 ## Tripo は前面を +X に向けて書き出す。この座標系では台の前は +Z なので、
 ## Y 軸まわりに -90° 回して前を揃える。

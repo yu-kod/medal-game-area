@@ -148,6 +148,10 @@ func _ready() -> void:
 		PusherSpec.STOOL_HEIGHT,
 		Vector3(0.0, PusherSpec.CABINET_Y_BOTTOM, PusherSpec.STOOL_Z)
 	)
+	# 受け皿の脇のメダルカップ。これも見た目だけ。
+	PropModels.place(
+		self, "Cup", load(PropModels.CUP), PusherSpec.CUP_HEIGHT, PusherSpec.cup_origin()
+	)
 
 	plate = PusherPlate.create()
 	add_child(plate)

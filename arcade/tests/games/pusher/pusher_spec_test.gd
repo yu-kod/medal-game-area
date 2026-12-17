@@ -167,3 +167,25 @@ func test_stool_stands_clear_of_the_cabinet() -> void:
 func test_stool_seat_is_below_the_eye() -> void:
 	# 座面が目線より高いと、座っているはずの席で椅子が視界を塞ぐ。
 	assert_float(_placed_stool().end.y).is_less(PusherSpec.VIEW_EYE.y)
+
+
+# --- メダルカップ ---
+
+
+func _placed_cup() -> AABB:
+	var holder: Node3D = auto_free(Node3D.new())
+	var cup := PropModels.place(
+		holder, "Cup", load(PropModels.CUP), PusherSpec.CUP_HEIGHT, PusherSpec.cup_origin()
+	)
+	return PropModels.bounds(cup)
+
+
+func test_cup_sits_on_the_ledge_beside_the_tray() -> void:
+	# 受け皿の中に置くとメダルの物理と重なる。払い出し口の横の棚(MouthPanel の上面)に収める。
+	var box := _placed_cup()
+	var ledge_x_inner := PusherSpec.TRAY_HALF_WIDTH + PusherSpec.TRAY_WALL_THICKNESS
+	assert_float(box.position.x).is_greater(ledge_x_inner)
+	assert_float(box.end.x).is_less(PusherSpec.CABINET_HALF_WIDTH)
+	assert_float(box.position.z).is_greater(PusherSpec.GLASS_Z)
+	assert_float(box.end.z).is_less(PusherSpec.CABINET_Z_FRONT)
+	assert_float(box.position.y).is_equal_approx(PusherSpec.GLASS_Y_BOTTOM, 0.001)
