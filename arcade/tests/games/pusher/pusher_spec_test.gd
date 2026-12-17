@@ -142,3 +142,28 @@ func test_payout_chute_is_tilted_enough_to_roll_out() -> void:
 	# 「樋の奥がこれだけ高い。転がり出るのに必要な勾配」
 	assert_float(PusherSpec.PAYOUT_CHUTE_RISE).is_greater(0.0)
 	assert_float(PusherSpec.PAYOUT_SPAWN_SPEED).is_greater(0.0)
+
+
+# --- 丸椅子 ---
+
+
+func _placed_stool() -> AABB:
+	var holder: Node3D = auto_free(Node3D.new())
+	var stool := PropModels.place(
+		holder,
+		"Stool",
+		load(PropModels.STOOL),
+		PusherSpec.STOOL_HEIGHT,
+		Vector3(0.0, PusherSpec.CABINET_Y_BOTTOM, PusherSpec.STOOL_Z)
+	)
+	return PropModels.bounds(stool)
+
+
+func test_stool_stands_clear_of_the_cabinet() -> void:
+	# 椅子が筐体の前面にめり込むと、遠景で座面が台から生えて見える。
+	assert_float(_placed_stool().position.z).is_greater(PusherSpec.CABINET_Z_FRONT)
+
+
+func test_stool_seat_is_below_the_eye() -> void:
+	# 座面が目線より高いと、座っているはずの席で椅子が視界を塞ぐ。
+	assert_float(_placed_stool().end.y).is_less(PusherSpec.VIEW_EYE.y)

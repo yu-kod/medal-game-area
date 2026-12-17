@@ -21,6 +21,13 @@ const Z_FRONT := 26.0
 ## メダルコーナーの台は隙間なく並んでいる。ここに 2 台目以降が並ぶ。
 const BAY_PITCH := 7.4
 
+## 隣の台の全高。実機のアーケード筐体は 1.7〜1.9m。
+## 個体ごとに NEIGHBOUR_HEIGHT_SPREAD_DOWN〜UP の幅でばらつかせ、同じ箱の複製に見せない。
+const NEIGHBOUR_HEIGHT := 17.5
+const NEIGHBOUR_HEIGHT_SPREAD_DOWN := 0.8
+## 上振れを 1.8 にすると、等倍拡縮で幅も伸びて隣の台と重なる(arcade_room_test)。
+const NEIGHBOUR_HEIGHT_SPREAD_UP := 1.2
+
 var _rng := RandomNumberGenerator.new()
 
 
@@ -116,12 +123,10 @@ func _build_ceiling_lights() -> void:
 		add_child(lamp)
 
 
-## 隣に並ぶ台。中身は無く、暗い箱と発光する看板だけ。
+## 隣に並ぶ台。中身は無く、見た目だけのアーケード筐体(PropModels.CABINET)と看板の光。
 ## 空間の広がりと、台が「並んでいる場所」であることを出すための背景。
 func _build_neighbours() -> void:
-	var body := StandardMaterial3D.new()
-	body.albedo_color = Color(0.05, 0.055, 0.075)
-	body.roughness = 0.45
+	var cabinet_scene := load(PropModels.CABINET) as PackedScene
 
 	var hues := [
 		Color(0.20, 0.62, 1.00),
@@ -147,45 +152,27 @@ func _build_neighbours() -> void:
 
 	for index in slots.size():
 		var origin: Vector3 = slots[index]
-		# 実機のアーケード筐体は全高 1.7〜1.9m、幅 0.7〜0.9m。
-		var height := 17.5 + _rng.randf_range(-0.8, 1.8)
-		var width := 7.0 + _rng.randf_range(-0.3, 0.6)
+		var height := (
+			NEIGHBOUR_HEIGHT
+			+ _rng.randf_range(-NEIGHBOUR_HEIGHT_SPREAD_DOWN, NEIGHBOUR_HEIGHT_SPREAD_UP)
+		)
 		var cabinet := Node3D.new()
 		cabinet.name = "NeighbourCabinet%d" % index
 		cabinet.position = origin
 		cabinet.rotation_degrees = Vector3(0.0, 180.0 if origin.z < -10.0 else 0.0, 0.0)
 		add_child(cabinet)
 
-		PropBuilder.decor_box(
+		PropModels.place(
 			cabinet,
 			"Body",
-			Vector3(width, height, 9.0),
-			Vector3(0.0, FLOOR_Y + height * 0.5, 0.0),
-			body
+			cabinet_scene,
+			height,
+			Vector3(0.0, FLOOR_Y, 0.0),
+			PropModels.TRIPO_FRONT_YAW
 		)
 
-		var glow := StandardMaterial3D.new()
+		# 看板の色を台ごとに変えて、同じモデルの複製に見えないようにする。
 		var hue: Color = hues[index % hues.size()]
-		glow.albedo_color = hue * 0.35
-		glow.emission_enabled = true
-		glow.emission = hue
-		glow.emission_energy_multiplier = 2.2
-		PropBuilder.decor_box(
-			cabinet,
-			"Marquee",
-			Vector3(width * 0.92, 2.4, 0.2),
-			Vector3(0.0, FLOOR_Y + height - 1.6, 4.6),
-			glow
-		)
-		# ガラス面のぼんやりした光。台の中で何かが光っている、という気配だけ出す。
-		PropBuilder.decor_box(
-			cabinet,
-			"Screen",
-			Vector3(width * 0.8, 5.0, 0.12),
-			Vector3(0.0, FLOOR_Y + height * 0.55, 4.55),
-			glow
-		)
-
 		var lamp := OmniLight3D.new()
 		lamp.name = "MarqueeLamp"
 		lamp.position = Vector3(0.0, FLOOR_Y + height - 1.8, 6.0)

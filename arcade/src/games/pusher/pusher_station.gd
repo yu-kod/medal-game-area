@@ -140,6 +140,14 @@ func _ready() -> void:
 
 	PusherField.build(self, simulated)
 	PusherShell.build(self, simulated)
+	# 席の前の丸椅子。見た目だけで当たり判定は持たない。
+	PropModels.place(
+		self,
+		"Stool",
+		load(PropModels.STOOL),
+		PusherSpec.STOOL_HEIGHT,
+		Vector3(0.0, PusherSpec.CABINET_Y_BOTTOM, PusherSpec.STOOL_Z)
+	)
 
 	plate = PusherPlate.create()
 	add_child(plate)
