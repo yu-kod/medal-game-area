@@ -50,9 +50,6 @@ const PLAYER_SIDE := 1.0
 const STANDING_EYE := 15.5
 ## 機械の前面から目までの距離。腕を伸ばしてボタンに届く 0.9m。
 const STAND_OFF := 9.0
-## クレーン(#74)の、左の壁からの距離と奥行き。手前の島や台の列と重ならない場所。
-const CRANE_FROM_WALL := 6.0
-const CRANE_Z := -14.0
 ## 機械のどこを見るか。全高に対する割合。操作面(ボタンや投入口)はこのあたり。
 const VIEW_AIM := 0.6
 
@@ -104,26 +101,6 @@ static func lender_view(side: float) -> Transform3D:
 ## 計数機の前に立った目線。
 static func counter_view(side: float) -> Transform3D:
 	return _standing_view(counter_origin(side), counter_face(side), side)
-
-
-## クレーンの設置位置。左の壁際。
-static func crane_origin() -> Vector3:
-	return Vector3(-(HALF_WIDTH - CRANE_FROM_WALL), FLOOR_Y, CRANE_Z)
-
-
-## クレーンの向き。前面(ローカル +Z)を店の中央(+X)へ向ける。
-static func crane_basis() -> Basis:
-	return Basis(Vector3.UP, PI * 0.5)
-
-
-## クレーンのガラスの中。景品の床の少し上を見る。
-static func crane_face() -> Vector3:
-	return crane_origin() + Vector3(0.0, CraneMachine.FLOOR_TOP + 2.0, 0.0)
-
-
-## クレーンの前に立った目線。
-static func crane_view() -> Transform3D:
-	return _standing_view(crane_origin(), crane_face(), -1.0)
 
 
 static func _standing_view(origin: Vector3, face: Vector3, side: float) -> Transform3D:

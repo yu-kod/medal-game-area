@@ -13,8 +13,6 @@ const MEDAL := 1 << 1
 const MECHANISM := 1 << 2
 ## 落下検出の Area3D。メダルだけを見る。
 const SINK := 1 << 3
-## クレーンの景品。
-const PRIZE := 1 << 4
 
 ## メダルが衝突する相手。Area3D(SINK)は衝突ではなく検出側から見るので含めない。
 const MEDAL_MASK := FIELD | MEDAL | MECHANISM

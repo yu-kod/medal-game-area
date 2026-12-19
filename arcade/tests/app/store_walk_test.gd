@@ -143,11 +143,3 @@ func test_you_change_seats_only_from_the_machine() -> void:
 	walk.walk_to(S.LENDER)
 	walk._unhandled_input(_key(StoreWalk.SEAT_RIGHT_KEY))
 	assert_array(steps).is_empty()
-
-
-func test_g_walks_to_the_crane_and_back() -> void:
-	var walk := _walk()
-	walk._unhandled_input(_key(StoreWalk.CRANE_KEY))
-	assert_int(walk.current).is_equal(S.CRANE)
-	walk._unhandled_input(_key(StoreWalk.CRANE_KEY))
-	assert_int(walk.current).is_equal(S.MACHINE)
