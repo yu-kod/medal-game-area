@@ -144,3 +144,25 @@ func test_the_name_field_starts_with_the_saved_name() -> void:
 	var storage := MedalStorage.new()
 	storage.set_case_name("ゆう")
 	assert_str(_panel(_wallet_with(0), storage).name_field().text).is_equal("ゆう")
+
+
+func test_a_prize_button_exchanges_medals_for_that_prize() -> void:
+	# 景品の交換(#78)。
+	var wallet := _wallet_with(PrizeShelf.CATALOG[0]["medals"])
+	var shelf := PrizeShelf.new()
+	var panel: CounterPanel = auto_free(CounterPanel.create(wallet, MedalStorage.new(), shelf))
+	add_child(panel)
+	panel.prize_buttons()[0].pressed.emit()
+	assert_int(wallet.medals()).is_equal(0)
+	assert_int(shelf.ids.size()).is_equal(1)
+
+
+func test_prizes_out_of_reach_are_greyed_out() -> void:
+	var wallet := _wallet_with(PrizeShelf.CATALOG[0]["medals"])
+	var panel: CounterPanel = auto_free(
+		CounterPanel.create(wallet, MedalStorage.new(), PrizeShelf.new())
+	)
+	add_child(panel)
+	var buttons := panel.prize_buttons()
+	assert_bool(buttons[0].disabled).is_false()
+	assert_bool(buttons[1].disabled).is_true()
