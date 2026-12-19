@@ -12,6 +12,8 @@ signal stroke_started(front_z: float)
 signal stroke_reversed
 
 var running := true
+## 1 往復の秒数。席ごとに少し違う(PusherSpec.seat_cycle_sec)。
+var cycle_sec := PusherSpec.PUSHER_CYCLE_SEC
 
 var _phase := 0.0
 var _home_z := 0.0
@@ -78,7 +80,7 @@ func phase() -> float:
 func _physics_process(delta: float) -> void:
 	if not running:
 		return
-	_phase = fmod(_phase + delta / PusherSpec.PUSHER_CYCLE_SEC, 1.0)
+	_phase = fmod(_phase + delta / cycle_sec, 1.0)
 	var angle := TAU * _phase
 	# 位相 0 で最後退、0.5 で最前進。
 	var offset := PusherSpec.PUSHER_STROKE * 0.5 * (1.0 - cos(angle))

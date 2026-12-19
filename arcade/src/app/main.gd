@@ -94,6 +94,8 @@ func _ready() -> void:
 	island.stake = stake
 	island.station_count = int(options.get("stations", PusherSpec.DEFAULT_STATION_COUNT))
 	island.demo_running = options.has("demo")
+	# 席ごとの癖を測るときに、最初からその席に座る。
+	island.player_index = posmod(int(options.get("seat", 0)), island.station_count)
 	# プレイヤーの席が島の設置位置に来るよう、島ごとずらす。
 	# 席は島の中心から半径ぶん外にあるので、その分だけ引く。
 	island.position = (

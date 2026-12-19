@@ -37,3 +37,11 @@ func test_moving_tells_who_sits_where_now() -> void:
 	island.move_to_seat(3)
 	assert_int(seated.size()).is_equal(1)
 	assert_object(seated[0]).is_same(island.player_station())
+
+
+func test_each_seat_pushes_at_its_own_cycle() -> void:
+	# 席を移ると、その席の癖で盤が動く(#62)。
+	var island: PusherIsland = auto_free(PusherIsland.new())
+	add_child(island)
+	island.move_to_seat(1)
+	assert_float(island.player_station().plate.cycle_sec).is_equal(PusherSpec.seat_cycle_sec(1))
