@@ -11,9 +11,17 @@ extends CanvasLayer
 
 ## 開いた。ほかの画面を閉じる合図にも使う。
 signal opened
+## メダルが実際に動いた(買えた・預けた・引き出した)。音を鳴らす合図。動いた枚数を渡す。
+signal medals_moved(count: int)
 
 ## 前面に出す層。暗幕(LoadingCurtain、64)より下。
 const LAYER := 10
+
+
+## 店の機械の音を、束ねた画面ぜんぶにつなぐ。
+static func connect_audio(panels: Array[KioskPanel], audio: KioskAudio) -> void:
+	for panel in panels:
+		panel.medals_moved.connect(audio.play_medals)
 
 
 ## 同時に 1 つしか開かないように束ねる。

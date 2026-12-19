@@ -100,12 +100,14 @@ func _build() -> void:
 	column.add_child(_name)
 
 	_deposit = _button("手持ちを全部預ける")
-	_deposit.pressed.connect(func() -> void: storage.deposit_all(wallet))
+	_deposit.pressed.connect(func() -> void: _moved(storage.deposit_all(wallet)))
 	column.add_child(_deposit)
 
 	# 実機でもケース単位で受け取る。1 枚ずつの操作は作らない。
 	_withdraw = _button("1 ケース引き出す")
-	_withdraw.pressed.connect(func() -> void: storage.withdraw(wallet, MedalStorage.CASE_CAPACITY))
+	_withdraw.pressed.connect(
+		func() -> void: _moved(storage.withdraw(wallet, MedalStorage.CASE_CAPACITY))
+	)
 	column.add_child(_withdraw)
 
 
@@ -133,6 +135,11 @@ func _refresh() -> void:
 
 	_deposit.disabled = wallet.medals() <= 0
 	_withdraw.disabled = storage.total() <= 0
+
+
+func _moved(count: int) -> void:
+	if count > 0:
+		medals_moved.emit(count)
 
 
 func _on_name_submitted(text: String) -> void:

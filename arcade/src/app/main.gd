@@ -109,6 +109,10 @@ func _ready() -> void:
 	for kiosk in kiosks:
 		add_child(kiosk)
 	KioskPanel.make_exclusive(kiosks)
+	var kiosk_audio := KioskAudio.new()
+	kiosk_audio.name = "KioskAudio"
+	add_child(kiosk_audio)
+	KioskPanel.connect_audio(kiosks, kiosk_audio)
 	_hide_until_warm()
 
 	# 台と部屋が揃ってから焼く。メダルの金属感はこの映り込みで決まる。
