@@ -85,5 +85,5 @@ func _process(delta: float) -> void:
 		)
 	if storage != null:
 		_label.text += (
-			"\n預かり %d 枚(%d ケース)  [D] 全部預ける  [R] 1 ケース引き出す" % [storage.total(), storage.case_count()]
+			"\n預かり %d 枚(%d ケース)  [K] 全部預ける  [R] 1 ケース引き出す" % [storage.total(), storage.case_count()]
 		)

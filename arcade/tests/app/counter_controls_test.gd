@@ -55,3 +55,14 @@ func test_key_repeat_and_release_are_ignored() -> void:
 	controls._unhandled_input(_key(CounterControls.DEPOSIT_KEY, false))
 
 	assert_int(wallet.medals()).is_equal(10)
+
+
+func test_the_keys_do_not_collide_with_the_machine_or_work_keys() -> void:
+	# A / D / ← / → / Space は台への投入、W は働く。押し間違いで預けてしまわないように。
+	var taken := [KEY_A, KEY_D, KEY_LEFT, KEY_RIGHT, KEY_SPACE, WorkControls.WORK_KEY]
+	for key in [CounterControls.DEPOSIT_KEY, CounterControls.WITHDRAW_KEY]:
+		(
+			assert_bool(key in taken)
+			. override_failure_message("%s は他の操作と同じキー" % OS.get_keycode_string(key))
+			. is_false()
+		)

@@ -7,7 +7,8 @@ extends Node
 ## 手で確かめるためのもの。台の操作(MachineControls)には混ぜない。
 
 ## 手持ちを全部預ける。
-const DEPOSIT_KEY := KEY_D
+## D は台の右の口(MachineControls)なので使わない。K は keep の K。
+const DEPOSIT_KEY := KEY_K
 ## 1 ケースぶん引き出す。実機でもケース単位で受け取るので、1 枚ずつの操作は作らない。
 const WITHDRAW_KEY := KEY_R
 

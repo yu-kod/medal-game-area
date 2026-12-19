@@ -96,7 +96,7 @@ func _ready() -> void:
 		add_child(hud)
 		# 本番の「働く」画面ができるまでの検証用。W キーで 1 回働く。
 		add_child(WorkControls.create(wallet, work_shift))
-		# 受付カウンターができるまでの検証用。D で全部預け、R で 1 ケース引き出す。
+		# 受付カウンターができるまでの検証用。K で全部預け、R で 1 ケース引き出す。
 		add_child(CounterControls.create(wallet, storage))
 
 	if options.has("shots"):
