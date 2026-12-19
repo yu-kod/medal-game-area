@@ -102,7 +102,9 @@ func _build() -> void:
 
 
 func _buy(index: int) -> void:
-	MedalShop.purchase(wallet, index, _weekday())
+	var weekday := _weekday()
+	if MedalShop.purchase(wallet, index, weekday):
+		medals_moved.emit(int(MedalShop.options_on(weekday)[index]["medals"]))
 
 
 func _weekday() -> int:
