@@ -453,6 +453,31 @@ static func front_panel_box() -> AABB:
 	)
 
 
+# --- 側壁の LED ---
+#
+# 実機は側壁の上端に白い LED の粒が並んでいる。見た目だけで当たり判定は持たない。
+
+const WALL_LED_PITCH := 0.25
+const WALL_LED_RADIUS := 0.035
+
+
+## 両側の壁の上端に、盤の奥から前端まで等間隔に並べた LED の中心。
+static func wall_led_positions() -> PackedVector3Array:
+	var out := PackedVector3Array()
+	var count := int((FLOOR_Z_FRONT - FLOOR_Z_BACK) / WALL_LED_PITCH)
+	var start := FLOOR_Z_BACK + WALL_LED_PITCH * 0.5
+	for side in [-1.0, 1.0]:
+		for i in count:
+			out.append(
+				Vector3(
+					side * (WALL_X_INNER + 0.1),
+					WALL_TOP_Y + WALL_LED_RADIUS,
+					start + i * WALL_LED_PITCH
+				)
+			)
+	return out
+
+
 # --- ガラス左右のパネル ---
 #
 # ガラスの左右を塞ぐ箱(PusherShell の FrontPanelL/R)の手前に被せる、見た目だけのパネル。
@@ -602,6 +627,19 @@ const SCREEN_Y_TOP := SCREEN_Y_BOTTOM + SCREEN_HALF_WIDTH * 2.0 * 9.0 / 16.0
 ## 額縁の張り出し。画面より一回り大きい黒枠で、筐体に嵌まっている感じを出す。
 const SCREEN_BEZEL_MARGIN := 0.10
 const SCREEN_BEZEL_DEPTH := 0.14
+## 画面の上、天板までの空きに被せる飾り(PropModels.BACKBOARD_CREST)の厚み。見た目だけ。
+const BACKBOARD_CREST_DEPTH := 0.10
+
+
+## 飾りが収まる箱。台の内幅いっぱい、額縁の上端から天板まで。
+static func backboard_crest_box() -> AABB:
+	var bottom := SCREEN_Y_TOP + SCREEN_BEZEL_MARGIN
+	return AABB(
+		Vector3(-FIELD_HALF_WIDTH, bottom, BACKBOARD_Z),
+		Vector3(FIELD_HALF_WIDTH * 2.0, BACKBOARD_Y_TOP - bottom, BACKBOARD_CREST_DEPTH)
+	)
+
+
 ## 画面の中の保留の数。実機のランプの数(Roulette.STOCK_MAX)と揃える。
 const STOCK_LAMP_COUNT := 6
 

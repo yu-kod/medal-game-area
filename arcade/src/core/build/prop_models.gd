@@ -27,6 +27,7 @@ const COUNTER := "res://assets/models/medal_counter.glb"
 ## プッシャー筐体のガラスの左右のパネル。
 const GLASS_SIDE_PANEL := "res://assets/models/pusher_glass_side_panel.glb"
 ## メダル 1 枚。MedalGeometry が描画メッシュとマテリアルをここから取る。
+const BACKBOARD_CREST := "res://assets/models/backboard_crest.glb"
 const MEDAL := "res://assets/models/medal.glb"
 
 ## Tripo は前面を +X に向けて書き出す。この座標系では台の前は +Z なので、

@@ -19,6 +19,13 @@ static func build(parent: Node3D, simulated := true) -> void:
 	_build_housing(parent)
 	_build_front_panel(parent)
 	_build_glass_side_panels(parent)
+	PropModels.fit(
+		parent,
+		"BackboardCrest",
+		load(PropModels.BACKBOARD_CREST),
+		PusherSpec.backboard_crest_box(),
+		PropModels.TRIPO_FRONT_YAW
+	)
 	_build_house_lights(parent, simulated)
 
 

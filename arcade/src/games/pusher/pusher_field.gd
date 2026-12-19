@@ -29,6 +29,7 @@ static func build(parent: Node3D, simulated := true) -> void:
 	_add_back_wall(parent)
 	_add_deck(parent)
 	_add_backboard(parent)
+	_add_wall_leds(parent)
 	_add_chucker(parent)
 	# 坂とねじは 0 を入れたら実体ごと作らない。撤去した台の挙動をそのまま試せる。
 	if PusherSpec.EDGE_HEIGHT > 0.0:
@@ -332,6 +333,28 @@ static func _add_backboard(parent: Node3D) -> void:
 		),
 		SurfacePalette.inner_wall()
 	)
+
+
+## 側壁の上端の LED。粒の数だけノードを作ると島で数百になるので MultiMesh 1 つにまとめる。
+static func _add_wall_leds(parent: Node3D) -> void:
+	var bead := SphereMesh.new()
+	bead.radius = PusherSpec.WALL_LED_RADIUS
+	bead.height = PusherSpec.WALL_LED_RADIUS * 2.0
+	bead.radial_segments = 8
+	bead.rings = 4
+	bead.material = SurfacePalette.led_white()
+	var positions := PusherSpec.wall_led_positions()
+	var multi := MultiMesh.new()
+	multi.transform_format = MultiMesh.TRANSFORM_3D
+	multi.mesh = bead
+	multi.instance_count = positions.size()
+	for i in positions.size():
+		multi.set_instance_transform(i, Transform3D(Basis(), positions[i]))
+	var leds := MultiMeshInstance3D.new()
+	leds.name = "WallLeds"
+	leds.multimesh = multi
+	leds.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(leds)
 
 
 ## 払い出し口。デッキ前面をダクトが貫いている。

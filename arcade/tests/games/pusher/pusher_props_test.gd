@@ -103,3 +103,56 @@ func test_glass_side_panels_sit_on_the_front_of_the_boxes() -> void:
 func test_glass_side_panels_reach_the_cabinet_edge() -> void:
 	var box := PusherSpec.glass_side_panel_box(1.0)
 	assert_float(box.end.x).is_equal_approx(PusherSpec.CABINET_HALF_WIDTH, 0.001)
+
+
+# --- 側壁の LED ---
+
+
+func test_wall_leds_run_along_both_wall_tops() -> void:
+	# 実機は側壁の上端に白い LED の粒が並ぶ。壁の上に載せ、盤の奥から前端まで切らさない。
+	var leds := PusherSpec.wall_led_positions()
+	assert_int(leds.size()).is_greater(20)
+	var sides := {}
+	for p in leds:
+		assert_float(absf(p.x)).is_equal_approx(PusherSpec.WALL_X_INNER + 0.1, 0.001)
+		assert_float(p.y).is_greater(PusherSpec.WALL_TOP_Y)
+		assert_float(p.z).is_between(PusherSpec.FLOOR_Z_BACK, PusherSpec.FLOOR_Z_FRONT)
+		sides[signf(p.x)] = true
+	assert_int(sides.size()).is_equal(2)
+
+
+func test_wall_leds_are_one_draw() -> void:
+	var holder: Node3D = auto_free(Node3D.new())
+	PusherField.build(holder, false)
+	var leds := holder.get_node_or_null("WallLeds") as MultiMeshInstance3D
+	assert_object(leds).is_not_null()
+	assert_int(leds.multimesh.instance_count).is_equal(PusherSpec.wall_led_positions().size())
+
+
+# --- バックボードの飾り ---
+
+
+func test_backboard_crest_fills_the_board_above_the_screen() -> void:
+	# 画面の額縁と天板のあいだ。画面に被ると抽選が読めない。
+	var box := PusherSpec.backboard_crest_box()
+	assert_float(box.position.y).is_greater_equal(
+		PusherSpec.SCREEN_Y_TOP + PusherSpec.SCREEN_BEZEL_MARGIN - 0.001
+	)
+	assert_float(box.end.y).is_less_equal(PusherSpec.BACKBOARD_Y_TOP + 0.001)
+	assert_float(box.position.x).is_greater_equal(-PusherSpec.FIELD_HALF_WIDTH)
+	assert_float(box.end.x).is_less_equal(PusherSpec.FIELD_HALF_WIDTH)
+	assert_float(box.position.z).is_equal_approx(PusherSpec.BACKBOARD_Z, 0.001)
+
+
+# --- 内壁 ---
+
+
+func test_inner_walls_are_polished_stainless() -> void:
+	# 実機の台の中は鏡面のステンレス。黒い壁だと箱の中を覗いているようになる。
+	var wall := SurfacePalette.inner_wall()
+	assert_float(wall.metallic).is_greater_equal(0.8)
+	assert_float(wall.roughness).is_less_equal(0.3)
+
+
+func test_backboard_crest_model_is_bundled() -> void:
+	assert_object(load(PropModels.BACKBOARD_CREST)).is_not_null()

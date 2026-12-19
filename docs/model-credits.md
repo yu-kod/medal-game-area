@@ -9,10 +9,11 @@
 | `arcade_cabinet.glb` | 隣の台(通路の両脇と奥) | `01a2824a-597d-7ee6-99a0-dc90fadddd29` | Text to Model, HD v3.1, PBR テクスチャ, 面数上限 20,000 |
 | `medal_lender.glb` | 左右の壁際のメダル貸機 | `01a2828f-ba24-7f12-9511-d23c23d84b18` | Text to Model, HD v3.1, PBR テクスチャ, 面数上限 15,000 |
 | `medal_cup.glb` | 各席の受け皿の右脇の棚 | `01a28293-cb89-74a0-9481-be1e488e4634` | Text to Model, HD v3.1, PBR テクスチャ, 面数上限 5,000 |
-| `pusher_front_panel.glb` | プッシャー筐体の受け皿より下の前面 | `01a283f3-62be-7175-a4fd-48d7e65eba9f` | Text to Model, HD v3.1, PBR テクスチャ, 面数上限 10,000 |
+| `pusher_front_panel.glb` | プッシャー筐体の受け皿より下の前面(2026-12-19 に印刷アート調で作り直し) | `01a28e43-ccfa-72a8-8c84-a592c2aec944` | Text to Model, HD v3.1, PBR テクスチャ, 面数上限 10,000 |
 | `tower_topper.glb` | 島の中央塔の冠の上 | `01a283f2-fa04-7a8b-8d89-5897f36f755a` | Text to Model, HD v3.1, PBR テクスチャ, 面数上限 15,000 |
 | `medal.glb` | メダル 1 枚(描画メッシュと法線マップ) | `01a28dba-4ab1-7ae2-a005-d2c9e891ab0e` | Text to Model, HD v3.1, PBR テクスチャ, 面数上限 500 → gltf-transform simplify で 246 三角形 |
-| `pusher_glass_side_panel.glb` | ガラスの左右のパネル(左は鏡像) | `01a28dba-524d-7c09-a2c9-0c09c51d4354` | Text to Model, HD v3.1, PBR テクスチャ, 面数上限 8,000 |
+| `pusher_glass_side_panel.glb` | ガラスの左右のパネル(左は鏡像。2026-12-19 に印刷アート調で作り直し) | `01a28e43-bf07-75c6-b4f6-5dfd3b865439` | Text to Model, HD v3.1, PBR テクスチャ, 面数上限 8,000 |
+| `backboard_crest.glb` | 抽選画面の上、天板までの飾り(金の枠・歯車・電球) | `01a28e43-88e9-7d0e-8100-c002a0b568f6` | Text to Model, HD v3.1, PBR テクスチャ, 面数上限 15,000 |
 | `medal_counter.glb` | 貸機の隣のメダル計数機 | `01a283f2-f9eb-7b36-a654-4ea7d06fdfae` | Text to Model, HD v3.1, PBR テクスチャ, 面数上限 15,000 |
 
 メダルカップは 1 回目(「半透明の青いカップ」で指示)が、側面にメダルの凹凸が焼き込まれた
