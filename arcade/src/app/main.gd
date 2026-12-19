@@ -124,6 +124,8 @@ func _ready() -> void:
 		var hud := DevHud.create(island.player_station())
 		hud.work_shift = work_shift
 		hud.storage = storage
+		hud.experience = experience
+		hud.stake = stake
 		add_child(hud)
 		# 本番の「働く」画面ができるまでの検証用。W キーで 1 回働く。
 		add_child(WorkControls.create(wallet, work_shift))

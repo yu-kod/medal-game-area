@@ -13,6 +13,10 @@ var machine: PusherStation
 var work_shift: WorkShift
 ## 預かりメダル。main.gd が渡す。無ければ預かりの行を出さない。
 var storage: MedalStorage
+## XP と台のレート。main.gd が渡す。無ければ XP の行を出さない。
+## 段も倍率も製品の画面には出さない(設計書 §7.4)。ここは検証用の計器だけ。
+var experience: Experience
+var stake: MachineStake
 
 var _label: Label
 var _elapsed := 0.0
@@ -83,7 +87,18 @@ func _process(delta: float) -> void:
 				),
 			]
 		)
+	if experience != null and stake != null and work_shift != null:
+		_label.text += "\n" + experience_line(experience, stake, work_shift)
 	if storage != null:
 		_label.text += (
 			"\n預かり %d 枚(%d ケース)  [K] 全部預ける  [R] 1 ケース引き出す" % [storage.total(), storage.case_count()]
 		)
+
+
+## XP の行。段・次の閾値・台のレートと働く倍率(この 2 つは常に同じはず)。
+static func experience_line(progress: Experience, rate: MachineStake, shift: WorkShift) -> String:
+	var line := "XP %d  段 %d" % [progress.xp, progress.tier()]
+	if progress.tier() + 1 < Experience.TIERS.size():
+		line += "(次 %d)" % int(Experience.TIERS[progress.tier() + 1]["xp"])
+	line += "  レート x%d  働く x%d" % [rate.value, shift.income_multiplier]
+	return line
