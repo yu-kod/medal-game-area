@@ -94,6 +94,13 @@ const SETTLE_TIMEOUT_SEC := 20.0
 
 enum Warmup { DROPPING, SETTLING_AFTER_DROP, CYCLING, SETTLING_AFTER_CYCLE, READY }
 
+## 暖機の各段階が、起動中のインジケーターの何割を占めるか。段階の順に並べる。
+##
+## 実測でかかる時間のおおよその比。落とす段階がいちばん長い(1 ティック 2 枚で 600 枚)。
+## 静まるのを待つ段階は終わる時刻が読めないので、上限(SETTLE_TIMEOUT_SEC)で按分する。
+## たいていは上限より早く終わるので、そこでバーが少し跳ぶ。戻るよりはいい。
+const WARMUP_SHARES := [0.55, 0.15, 0.15, 0.15]
+
 var roulette: Roulette
 var screen: RouletteScreen
 var hopper: PayoutHopper
@@ -186,6 +193,34 @@ func _ready() -> void:
 	# 盤面は暖機で作る。止めた盤の上へ降らせて、積もってから 1 往復させる。
 	plate.running = false
 	_on_medals_changed(wallet.medals())
+
+
+## 暖機がどこまで進んだか(0〜1)。起動中の画面に出す。
+func warmup_progress() -> float:
+	var dropped := pool.active_count() if pool != null else 0
+	return warmup_progress_of(_warmup, dropped, _warmup_timer)
+
+
+## 暖機の段階と、その段階の中の進み具合から 0〜1 を出す。
+##
+## READY になるまでは 1 にしない。1 なのに画面が出ない、という表示にしないため。
+static func warmup_progress_of(phase: int, dropped: int, phase_timer: float) -> float:
+	if phase >= Warmup.READY:
+		return 1.0
+	var inside := 0.0
+	match phase:
+		Warmup.DROPPING:
+			inside = float(dropped) / SEED_COUNT
+		Warmup.CYCLING:
+			inside = phase_timer / PusherSpec.PUSHER_CYCLE_SEC
+		_:
+			inside = phase_timer / SETTLE_TIMEOUT_SEC
+	var done := 0.0
+	for index in phase:
+		done += float(WARMUP_SHARES[index])
+	var progress := done + float(WARMUP_SHARES[phase]) * clampf(inside, 0.0, 1.0)
+	# 最後の段階で上限を超えて待っていても、1 には届かせない。
+	return minf(progress, 0.99)
 
 
 ## この席の前に立った人の目線(席ローカル)。
