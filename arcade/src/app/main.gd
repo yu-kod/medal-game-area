@@ -82,6 +82,8 @@ func _ready() -> void:
 	add_child(camera)
 
 	add_child(MachineControls.create(island))
+	# メダル貸機。B で前に立つ / 離れる。店内移動(Phase 3)が入るまではキーで代用する。
+	add_child(MedalShopPanel.create(wallet))
 	_hide_until_warm()
 
 	# 台と部屋が揃ってから焼く。メダルの金属感はこの映り込みで決まる。
