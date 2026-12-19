@@ -16,6 +16,8 @@ extends Node
 signal arrived(spot: int)
 ## 離れた。
 signal left(spot: int)
+## 島の隣の席へ移りたい(#60)。step は -1 が左、+1 が右。
+signal seat_requested(step: int)
 
 enum Spot { MACHINE, LENDER, COUNTER }
 
@@ -23,6 +25,10 @@ enum Spot { MACHINE, LENDER, COUNTER }
 const LENDER_KEY := KEY_B
 ## 受付の前へ。今までの「受付の画面を開く」キーと同じ。
 const COUNTER_KEY := KEY_C
+
+## 島の左隣 / 右隣の席へ。A / D(投入)のすぐ隣。
+const SEAT_LEFT_KEY := KEY_Q
+const SEAT_RIGHT_KEY := KEY_E
 
 var current := Spot.MACHINE
 
@@ -58,3 +64,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			walk_to(Spot.MACHINE if current == Spot.COUNTER else Spot.COUNTER)
 		KEY_ESCAPE:
 			walk_to(Spot.MACHINE)
+		SEAT_LEFT_KEY, SEAT_RIGHT_KEY:
+			# 席は台の前からしか替えられない。
+			if at_machine():
+				seat_requested.emit(-1 if event.keycode == SEAT_LEFT_KEY else 1)
