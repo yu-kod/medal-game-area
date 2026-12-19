@@ -11,11 +11,16 @@ extends CanvasLayer
 
 ## 開いた。ほかの画面を閉じる合図にも使う。
 signal opened
+## 閉じた。立ち位置から開いた画面なら、台の前へ戻る合図に使う。
+signal closed
 ## メダルが実際に動いた(買えた・預けた・引き出した)。音を鳴らす合図。動いた枚数を渡す。
 signal medals_moved(count: int)
 
 ## 前面に出す層。暗幕(LoadingCurtain、64)より下。
 const LAYER := 10
+
+## 開閉キーで開け閉めするか。立ち位置(StoreWalk)で開く画面は false にする。
+var uses_toggle_key := true
 
 
 ## 店の機械の音を、束ねた画面ぜんぶにつなぐ。
@@ -44,7 +49,10 @@ func open() -> void:
 
 
 func close() -> void:
+	if not visible:
+		return
 	visible = false
+	closed.emit()
 
 
 ## 開閉のキー。画面ごとに上書きする。
@@ -60,7 +68,7 @@ func _on_opened() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
-	if event.keycode == _toggle_key():
+	if uses_toggle_key and event.keycode == _toggle_key():
 		if visible:
 			close()
 		else:
