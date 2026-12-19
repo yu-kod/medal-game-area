@@ -42,6 +42,21 @@ const COUNTER_HEIGHT := 13.0
 ## 貸機の中心からの間隔。貸機と計数機の幅(各 700mm 前後)に隙間を足した値。
 const COUNTER_GAP := 8.0
 
+## 隣の台(飾り)の置き場所。プッシャーの島は差し渡し 25 単位ほどあるので、
+## 通路を挟んだ両脇に寄せる。奥の列は通路を挟んで背中合わせ。
+const NEIGHBOUR_SLOTS: Array[Vector3] = [
+	Vector3(-BAY_PITCH * 2.6, 0.0, 2.0),
+	Vector3(-BAY_PITCH * 3.6, 0.0, 2.0),
+	Vector3(BAY_PITCH * 2.6, 0.0, 2.0),
+	Vector3(BAY_PITCH * 3.6, 0.0, 2.0),
+	Vector3(-BAY_PITCH * 0.5, 0.0, -34.0),
+	Vector3(BAY_PITCH * 0.5, 0.0, -34.0),
+	Vector3(-BAY_PITCH * 1.5, 0.0, -34.0),
+	Vector3(BAY_PITCH * 1.5, 0.0, -34.0),
+]
+## 隣の台の音が出る高さ。払い出し口のあたり(床から 1m)。
+const NEIGHBOUR_SOUND_HEIGHT := 10.0
+
 # --- 立ち位置(店内移動 #58) ---
 
 ## プレイヤーが使う貸機と計数機の側。+1 が右の壁。
@@ -108,6 +123,14 @@ static func lender_view(side: float) -> Transform3D:
 ## 計数機の前に立った目線。
 static func counter_view(side: float) -> Transform3D:
 	return _standing_view(counter_origin(side), counter_face(side), side)
+
+
+## 隣の台の音源の位置(環境音 #92)。
+static func neighbour_sound_spots() -> Array[Vector3]:
+	var spots: Array[Vector3] = []
+	for slot in NEIGHBOUR_SLOTS:
+		spots.append(slot + Vector3(0.0, FLOOR_Y + NEIGHBOUR_SOUND_HEIGHT, 0.0))
+	return spots
 
 
 ## メダル競馬の筐体が占める範囲。
@@ -230,21 +253,8 @@ func _build_neighbours() -> void:
 		Color(0.20, 0.95, 0.90),
 	]
 
-	# プッシャーの島は差し渡し 25 単位ほどあるので、通路を挟んだ両脇に寄せる。
-	# 奥の列は通路を挟んで背中合わせ。
-	var slots := [
-		Vector3(-BAY_PITCH * 2.6, 0.0, 2.0),
-		Vector3(-BAY_PITCH * 3.6, 0.0, 2.0),
-		Vector3(BAY_PITCH * 2.6, 0.0, 2.0),
-		Vector3(BAY_PITCH * 3.6, 0.0, 2.0),
-		Vector3(-BAY_PITCH * 0.5, 0.0, -34.0),
-		Vector3(BAY_PITCH * 0.5, 0.0, -34.0),
-		Vector3(-BAY_PITCH * 1.5, 0.0, -34.0),
-		Vector3(BAY_PITCH * 1.5, 0.0, -34.0),
-	]
-
-	for index in slots.size():
-		var origin: Vector3 = slots[index]
+	for index in NEIGHBOUR_SLOTS.size():
+		var origin: Vector3 = NEIGHBOUR_SLOTS[index]
 		var height := (
 			NEIGHBOUR_HEIGHT
 			+ _rng.randf_range(-NEIGHBOUR_HEIGHT_SPREAD_DOWN, NEIGHBOUR_HEIGHT_SPREAD_UP)
