@@ -23,6 +23,9 @@ var demo_running := false
 
 var stations: Array[PusherStation] = []
 
+## 席を移った。新しく物理で回り始めた席を渡す。つなぎ直しの合図。
+signal seat_changed(station: PusherStation)
+
 
 func _ready() -> void:
 	machine_name = "PUSHER"
@@ -30,19 +33,43 @@ func _ready() -> void:
 		wallet = PlayerWallet.new()
 
 	for index in station_count:
-		var station := PusherStation.new()
-		station.name = "Station%d" % index
-		station.station_index = index
-		station.simulated = index == player_index
-		station.transform = PusherSpec.station_transform(index, station_count)
-		if station.simulated:
-			station.wallet = wallet
-			station.stake = stake
-			station.demo_running = demo_running
-		add_child(station)
-		stations.append(station)
+		stations.append(_make_station(index))
 
 	_build_tower()
+
+
+## 島を step 席ぶん回った先の席。島は輪なので端は反対側につながる。
+static func neighbor_seat(index: int, step: int, count: int) -> int:
+	return posmod(index + step, count)
+
+
+## 別の席へ移る。元の席は見た目だけに戻し、移った先を物理で回す。
+## 元の盤面は置いていく。物理を回せるのは 1 席だけなので、持ち越す先が無い。
+func move_to_seat(index: int) -> void:
+	if index == player_index:
+		return
+	var previous := player_index
+	player_index = index
+	for seat in [previous, index]:
+		var old := stations[seat]
+		remove_child(old)
+		old.free()
+		stations[seat] = _make_station(seat)
+	seat_changed.emit(player_station())
+
+
+func _make_station(index: int) -> PusherStation:
+	var station := PusherStation.new()
+	station.name = "Station%d" % index
+	station.station_index = index
+	station.simulated = index == player_index
+	station.transform = PusherSpec.station_transform(index, station_count)
+	if station.simulated:
+		station.wallet = wallet
+		station.stake = stake
+		station.demo_running = demo_running
+	add_child(station)
+	return station
 
 
 ## プレイヤーが座っている席。

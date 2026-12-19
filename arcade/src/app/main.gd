@@ -35,6 +35,10 @@ var counter_panel: CounterPanel
 var store_walk: StoreWalk
 ## 台の前の視点。店内を歩いて戻ってくるときの行き先。
 var _machine_view: Transform3D
+## 席から見た目線。席を移ったら、新しい席にこれを当てる。
+var _seat_view: Transform3D
+var _hud: DevHud
+var _curtain: LoadingCurtain
 var _walk_tween: Tween
 
 
@@ -136,12 +140,12 @@ func _ready() -> void:
 	)
 
 	if options.has("debug"):
-		var hud := DevHud.create(island.player_station())
-		hud.work_shift = work_shift
-		hud.storage = storage
-		hud.experience = experience
-		hud.stake = stake
-		add_child(hud)
+		_hud = DevHud.create(island.player_station())
+		_hud.work_shift = work_shift
+		_hud.storage = storage
+		_hud.experience = experience
+		_hud.stake = stake
+		add_child(_hud)
 		# 本番の「働く」画面ができるまでの検証用。W キーで 1 回働く。
 		add_child(WorkControls.create(wallet, work_shift))
 		# 受付カウンターができるまでの検証用。K で全部預け、R で 1 ケース引き出す。
@@ -204,6 +208,13 @@ func _build_store_walk() -> void:
 	add_child(store_walk)
 	store_walk.arrived.connect(_on_arrived)
 	store_walk.left.connect(_on_left)
+	store_walk.seat_requested.connect(
+		func(step: int) -> void:
+			island.move_to_seat(
+				PusherIsland.neighbor_seat(island.player_index, step, island.station_count)
+			)
+	)
+	island.seat_changed.connect(_on_seat_changed)
 	# 画面を Esc で閉じたら台の前へ戻る。
 	shop_panel.closed.connect(store_walk.step_back_from.bind(StoreWalk.Spot.LENDER))
 	counter_panel.closed.connect(store_walk.step_back_from.bind(StoreWalk.Spot.COUNTER))
@@ -221,6 +232,20 @@ func _on_arrived(spot: int) -> void:
 			counter_panel.open()
 		_:
 			_walk_camera(_machine_view)
+
+
+## 新しい席に、投入の XP・計器・視点をつなぎ直す(#60)。
+## 盤面ができるまでは起動時と同じ幕で隠す。
+## shortcut: 映り込み(ReflectionProbe)は最初の席の周りにしかない。席ごとの見え方がずれたら席ごとに置く。
+func _on_seat_changed(station: PusherStation) -> void:
+	station.medal_inserted.connect(_on_medal_inserted)
+	if _hud != null:
+		_hud.machine = station
+	_machine_view = _view_from(station)
+	if _walk_tween != null:
+		_walk_tween.kill()
+	camera.transform = _machine_view
+	_hide_until_warm()
 
 
 func _on_left(spot: int) -> void:
@@ -255,12 +280,12 @@ func _place_camera(options: Dictionary) -> void:
 	camera.fov = fov
 	# 目線は「プレイヤーの席のローカル座標」で書いてある。
 	# 島が回転して置かれていても、席の変換を通せばそのまま効く。
-	var station := island.player_station()
-	camera.transform = (
-		island.transform
-		* station.transform
-		* Transform3D(Basis.IDENTITY, eye).looking_at(target, Vector3.UP)
-	)
+	_seat_view = Transform3D(Basis.IDENTITY, eye).looking_at(target, Vector3.UP)
+	camera.transform = _view_from(island.player_station())
+
+
+func _view_from(station: PusherStation) -> Transform3D:
+	return island.transform * station.transform * _seat_view
 
 
 func _parse_vector(text: String, fallback: Vector3) -> Vector3:
@@ -271,12 +296,15 @@ func _parse_vector(text: String, fallback: Vector3) -> Vector3:
 
 
 ## 盤面ができあがるまで画面を隠す。準備中であることと進み具合を出す(LoadingCurtain)。
+## 席を移ると張り直す。前の幕は前の席の準備を待っていて、もう上がらないので外す。
 func _hide_until_warm() -> void:
+	if is_instance_valid(_curtain):
+		_curtain.queue_free()
 	var station := island.player_station()
-	var curtain := LoadingCurtain.create()
-	curtain.source = station.warmup_progress
-	add_child(curtain)
-	station.warmed_up.connect(curtain.finish)
+	_curtain = LoadingCurtain.create()
+	_curtain.source = station.warmup_progress
+	add_child(_curtain)
+	station.warmed_up.connect(_curtain.finish)
 
 
 ## 指定秒で成績を出して終了する。

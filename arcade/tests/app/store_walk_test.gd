@@ -123,3 +123,23 @@ func test_arrival_reports_where_you_ended_up() -> void:
 	walk.left.connect(func(_spot: int) -> void: walk.step_back_from(S.LENDER))
 	walk.walk_to(S.COUNTER)
 	assert_array(arrivals).is_equal([S.LENDER, S.COUNTER])
+
+
+func test_q_and_e_ask_for_the_neighbor_seats() -> void:
+	# 島の左右の席へ(#60)。A / D は投入なので、その隣の Q / E。
+	var walk := _walk()
+	var steps: Array[int] = []
+	walk.seat_requested.connect(func(step: int) -> void: steps.append(step))
+	walk._unhandled_input(_key(StoreWalk.SEAT_LEFT_KEY))
+	walk._unhandled_input(_key(StoreWalk.SEAT_RIGHT_KEY))
+	assert_array(steps).is_equal([-1, 1])
+
+
+func test_you_change_seats_only_from_the_machine() -> void:
+	# 貸機の前から席は替えられない。まず台の前に戻る。
+	var walk := _walk()
+	var steps: Array[int] = []
+	walk.seat_requested.connect(func(step: int) -> void: steps.append(step))
+	walk.walk_to(S.LENDER)
+	walk._unhandled_input(_key(StoreWalk.SEAT_RIGHT_KEY))
+	assert_array(steps).is_empty()
