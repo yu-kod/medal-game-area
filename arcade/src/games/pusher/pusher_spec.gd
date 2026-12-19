@@ -82,6 +82,12 @@ const PUSHER_TOP_Y := 0.50
 ## ゆっくり動く台のほうが、山が崩れる様子を目で追える。
 ## (重力 9.8 のままだった頃の 2.0 は、実時間では 0.63 秒/往復という別物だった)
 const PUSHER_CYCLE_SEC := 3.0
+## 席ごとの往復周期の癖(#62、設計書 5 章の台ごとのパラメータ)。PUSHER_CYCLE_SEC に掛ける。
+## 0 番は実測で合格した値そのもの。ほかは ±10% 以内で、隣どうしが必ず違う並びにしてある。
+## 乱数にしないのは、同じ店の同じ台はいつ来ても同じ癖だから。画面には出さない。
+## 実測(--demo --seconds=240、各 1 回): 0 番 1.00 → 還元 29% / 横穴 119、
+## 1 番 0.92 → 15% / 154、4 番 1.09 → 28% / 143。速い台ほど横にこぼす。崩れや逸脱は出なかった。
+const SEAT_CYCLE_SCALE: Array[float] = [1.00, 0.92, 1.07, 0.96, 1.09, 0.94]
 ## 前進開始フレームに強制的に起こす、プッシャー前方の範囲(設計書 4.4)。
 ## 下段が深くなったぶん、押した影響が届く範囲も伸びる。
 const WAKE_DEPTH := 1.8
@@ -511,6 +517,11 @@ static func station_apothem(count: int) -> float:
 
 
 ## 席 index の配置。ローカル +z が外(プレイヤー側)を向く。
+## その席のプッシャーの往復周期。
+static func seat_cycle_sec(seat: int) -> float:
+	return PUSHER_CYCLE_SEC * SEAT_CYCLE_SCALE[seat % SEAT_CYCLE_SCALE.size()]
+
+
 static func station_transform(index: int, count: int) -> Transform3D:
 	var basis := Basis(Vector3.UP, TAU * float(index) / float(count))
 	return Transform3D(basis, basis * Vector3(0.0, 0.0, station_radius(count)))

@@ -166,6 +166,7 @@ func _ready() -> void:
 	)
 
 	plate = PusherPlate.create()
+	plate.cycle_sec = PusherSpec.seat_cycle_sec(station_index)
 	add_child(plate)
 
 	rails = EntryRails.create()
