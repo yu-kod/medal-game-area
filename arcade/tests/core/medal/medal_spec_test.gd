@@ -61,6 +61,17 @@ func test_gravity_matches_the_scale() -> void:
 	)
 
 
+func test_contact_cache_threshold_matches_the_scale() -> void:
+	# Jolt の既定 0.001 は実寸 1m 前後の物体向けの距離。長さを 10 倍にした世界では
+	# 実質 10 倍厳しくなり、ほぼ毎ステップ接触を計算し直して物理が倍重くなる(#90)。
+	# 重力と同じく、長さを 10 倍にしたら距離のしきい値も 10 倍にする。
+	var jolt_default := 0.001
+	var threshold: float = ProjectSettings.get_setting(
+		"physics/jolt_physics_3d/simulation/body_pair_contact_cache_distance_threshold"
+	)
+	assert_float(threshold).is_equal_approx(jolt_default * SCALE, 0.0001)
+
+
 func test_physics_tick_is_raised_for_the_faster_world() -> void:
 	# 重力を 10 倍にしたぶん速度も √10 倍になるので時間解像度を上げてある。
 	var ticks: int = ProjectSettings.get_setting("physics/common/physics_ticks_per_second")
