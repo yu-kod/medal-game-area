@@ -8,9 +8,8 @@ extends RefCounted
 ## 手持ちが毎回消えることが、預かりと失効という仕組みが要る理由そのもの。
 ## §7.3 の「残高は常にゼロ付近を推移する」もここに乗っている。
 ##
-## いま実際に持っているのは現金・来店日・今日のシフト・預かりメダル・XP。
-## prizes は
-## それぞれの担当チケットで足す。**項目が増えても古いセーブは読める**ように、
+## いま実際に持っているのは現金・来店日・今日のシフト・預かりメダル・XP・景品。
+## 項目はそれぞれの担当チケットで足す。**項目が増えても古いセーブは読める**ように、
 ## 欠けている項目は既定値で埋める。
 
 ## セーブ形式の版。形を変えたときに古いセーブだと気づけるようにする。
@@ -34,6 +33,8 @@ var xp_tier := 0
 var stored_medals := 0
 ## 預かりケースの札に書く名前。
 var stored_case_name := ""
+## 取った景品の id。同じ景品を 2 つ取れば 2 つ並ぶ。飾るだけで、何の効果も持たない(設計書 9 章)。
+var prizes: Array[String] = []
 
 
 ## 書き出す形。**手持ちメダルの項目は作らない。**
@@ -48,6 +49,7 @@ func to_dict() -> Dictionary:
 		"xp_tier": xp_tier,
 		"stored_medals": stored_medals,
 		"stored_case_name": stored_case_name,
+		"prizes": prizes,
 	}
 
 
@@ -65,6 +67,7 @@ static func from_dict(data: Dictionary) -> PlayerState:
 	state.xp_tier = _read_int(data, "xp_tier")
 	state.stored_medals = _read_int(data, "stored_medals")
 	state.stored_case_name = _read_string(data, "stored_case_name")
+	state.prizes = _read_strings(data, "prizes")
 	return state
 
 
@@ -104,3 +107,15 @@ static func _read_string(data: Dictionary, key: String) -> String:
 	if not value is String:
 		return ""
 	return value
+
+
+## 文字列の並び。配列でなければ空、空や文字列でない要素は読み飛ばす。
+static func _read_strings(data: Dictionary, key: String) -> Array[String]:
+	var result: Array[String] = []
+	var value: Variant = data.get(key, [])
+	if not value is Array:
+		return result
+	for item: Variant in value:
+		if item is String and not item.is_empty():
+			result.append(item)
+	return result
