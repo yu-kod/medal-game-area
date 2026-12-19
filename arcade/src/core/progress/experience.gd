@@ -39,6 +39,36 @@ const TIERS := [
 var xp := 0
 
 var _tier := 0
+var _shift: WorkShift
+var _stake: MachineStake
+
+
+## セーブから復元する。段は XP から出し直す。セーブの段だけを書き換えても上がらない。
+static func from_state(state: PlayerState) -> Experience:
+	var experience := Experience.new()
+	experience.xp = state.xp
+	experience._tier = _tier_for(state.xp)
+	return experience
+
+
+func write_to(state: PlayerState) -> void:
+	state.xp = xp
+	state.xp_tier = _tier
+
+
+## いまの段の倍率を、働く額と台のレートに**同時に**入れる(§7.3)。
+func apply(shift: WorkShift, stake: MachineStake) -> void:
+	shift.income_multiplier = income_multiplier()
+	stake.value = stake_multiplier()
+
+
+## 段が上がるたびに apply() する。いまの段もその場で入れる。
+##
+## 収入と消費を別々に繋ぐ口は作らない。片方だけ上がる瞬間ができると §7.3 が崩れる。
+func link(shift: WorkShift, stake: MachineStake) -> void:
+	_shift = shift
+	_stake = stake
+	apply(shift, stake)
 
 
 func tier() -> int:
@@ -53,6 +83,8 @@ func gain(amount: int) -> void:
 	var reached := _tier_for(xp)
 	if reached > _tier:
 		_tier = reached
+		if _shift != null and _stake != null:
+			apply(_shift, _stake)
 		tier_changed.emit(_tier)
 
 

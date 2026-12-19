@@ -39,6 +39,9 @@ var simulated := true
 var station_index := 0
 
 var wallet: PlayerWallet
+## 1 回あたりのレート。投入で value 枚払い、払い出し 1 枚ごとに value 枚受け取る。
+## 盤面に落ちるのは常に 1 枚なので、形状と還元率には触れない(設計書 5 章)。
+var stake: MachineStake
 
 ## 自動投入。開発中に台の動きを見続けるためのもので、Phase 2 で外す。
 var demo_running := false
@@ -143,6 +146,8 @@ func _ready() -> void:
 	_rng.seed = 20260816 + station_index
 	if wallet == null:
 		wallet = PlayerWallet.new()
+	if stake == null:
+		stake = MachineStake.new()
 	wallet.medals_changed.connect(_on_medals_changed)
 
 	PusherField.build(self, simulated)
@@ -237,14 +242,14 @@ func view_anchor() -> Transform3D:
 func insert_medal(lane := 0.0) -> bool:
 	if not simulated:
 		return false
-	if not wallet.spend_medal():
+	if not stake.charge(wallet):
 		return false
 	var side := EntryRails.LEFT if lane < 0.0 else EntryRails.RIGHT
 	# プールが尽きたときだけは投入できない。ここに来るのは設定ミス。
 	var lean := _rng.randf_range(-PusherSpec.RAIL_SPAWN_LEAN, PusherSpec.RAIL_SPAWN_LEAN)
 	var medal := pool.acquire(rails.spawn_transform(side, lean), rails.spawn_velocity(side))
 	if medal == null:
-		wallet.add_medals(1)
+		stake.credit(wallet, 1)
 		return false
 	insert_count += 1
 	_payout_at_insert.append(payout_count)
@@ -534,7 +539,7 @@ func _on_medal_sunk(medal: Medal, tag: StringName) -> void:
 			roulette.add_stock()
 		SINK_PAYOUT:
 			payout_count += 1
-			wallet.add_medals(1)
+			stake.credit(wallet, 1)
 			medals_paid_out.emit(1)
 			medal_paid.emit()
 		SINK_SIDE:
