@@ -16,6 +16,8 @@ extends Node3D
 ## XP は投入ごとに増えるので、毎回は書かない。この枚数ごとに書き出す。
 ## 落ちたときに失うのは最大でこのぶんだけ。終了時と段が上がったときにも書く。
 const XP_SAVE_EVERY := 50
+## 立ち位置の間を移る時間。店の端から端まで数歩。
+const WALK_SEC := 0.8
 
 var room: ArcadeRoom
 var island: PusherIsland
@@ -27,6 +29,13 @@ var storage: MedalStorage
 var experience: Experience
 ## 台の 1 回あたりのレート。XP の段で、働く額と同じ倍率に揃えて上がる。
 var stake: MachineStake
+var machine_controls: MachineControls
+var shop_panel: MedalShopPanel
+var counter_panel: CounterPanel
+var store_walk: StoreWalk
+## 台の前の視点。店内を歩いて戻ってくるときの行き先。
+var _machine_view: Transform3D
+var _walk_tween: Tween
 
 
 func _ready() -> void:
@@ -97,14 +106,19 @@ func _ready() -> void:
 	_place_camera(options)
 	add_child(camera)
 
-	add_child(MachineControls.create(island))
-	# 店の機械の前に立つ画面。店内移動(Phase 3)が入るまではキーで代用する。
-	# B: メダル貸機 / J: 働く / C: 受付カウンター(預かり)。Esc で閉じる。
+	machine_controls = MachineControls.create(island)
+	add_child(machine_controls)
+	# 店の機械の画面。貸機と受付は、その前に立つと開く(StoreWalk)。
+	# B: 貸機の前へ / C: 受付の前へ / Esc: 台の前へ戻る。働く(J)は店の外なので画面の開閉だけ。
 	# 店ではどれか 1 台の前にしか立てないので、同時に 1 つだけ開く。
+	shop_panel = MedalShopPanel.create(wallet)
+	counter_panel = CounterPanel.create(wallet, storage)
+	shop_panel.uses_toggle_key = false
+	counter_panel.uses_toggle_key = false
 	var kiosks: Array[KioskPanel] = [
-		MedalShopPanel.create(wallet),
+		shop_panel,
 		WorkPanel.create(wallet, work_shift),
-		CounterPanel.create(wallet, storage),
+		counter_panel,
 	]
 	for kiosk in kiosks:
 		add_child(kiosk)
@@ -113,6 +127,7 @@ func _ready() -> void:
 	kiosk_audio.name = "KioskAudio"
 	add_child(kiosk_audio)
 	KioskPanel.connect_audio(kiosks, kiosk_audio)
+	_build_store_walk()
 	_hide_until_warm()
 
 	# 台と部屋が揃ってから焼く。メダルの金属感はこの映り込みで決まる。
@@ -179,6 +194,50 @@ func _save() -> void:
 func _exit_tree() -> void:
 	if save_state != null:
 		_save()
+
+
+## 店内の立ち位置をつなぐ(#58)。着いたらその機械の画面を開き、視点を移す。
+func _build_store_walk() -> void:
+	_machine_view = camera.transform
+	store_walk = StoreWalk.new()
+	store_walk.name = "StoreWalk"
+	add_child(store_walk)
+	store_walk.arrived.connect(_on_arrived)
+	store_walk.left.connect(_on_left)
+	# 画面を Esc で閉じたら台の前へ戻る。
+	shop_panel.closed.connect(store_walk.step_back_from.bind(StoreWalk.Spot.LENDER))
+	counter_panel.closed.connect(store_walk.step_back_from.bind(StoreWalk.Spot.COUNTER))
+
+
+func _on_arrived(spot: int) -> void:
+	# 台への投入は台の前でしか受け付けない。
+	machine_controls.set_process_unhandled_input(spot == StoreWalk.Spot.MACHINE)
+	match spot:
+		StoreWalk.Spot.LENDER:
+			_walk_camera(ArcadeRoom.lender_view(ArcadeRoom.PLAYER_SIDE))
+			shop_panel.open()
+		StoreWalk.Spot.COUNTER:
+			_walk_camera(ArcadeRoom.counter_view(ArcadeRoom.PLAYER_SIDE))
+			counter_panel.open()
+		_:
+			_walk_camera(_machine_view)
+
+
+func _on_left(spot: int) -> void:
+	match spot:
+		StoreWalk.Spot.LENDER:
+			shop_panel.close()
+		StoreWalk.Spot.COUNTER:
+			counter_panel.close()
+
+
+## 視点を歩く速さで移す。瞬間移動にすると、どこへ来たのかが分からない。
+func _walk_camera(target: Transform3D) -> void:
+	if _walk_tween != null:
+		_walk_tween.kill()
+	_walk_tween = create_tween()
+	_walk_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_walk_tween.tween_property(camera, "transform", target, WALK_SEC)
 
 
 ## 既定は台が決める観覧位置。`--cam` / `--look` / `--fov` で上書きできる。

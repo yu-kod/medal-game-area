@@ -42,6 +42,17 @@ const COUNTER_HEIGHT := 13.0
 ## 貸機の中心からの間隔。貸機と計数機の幅(各 700mm 前後)に隙間を足した値。
 const COUNTER_GAP := 8.0
 
+# --- 立ち位置(店内移動 #58) ---
+
+## プレイヤーが使う貸機と計数機の側。+1 が右の壁。
+const PLAYER_SIDE := 1.0
+## 立った人の目線の高さ。床から 1.55m。
+const STANDING_EYE := 15.5
+## 機械の前面から目までの距離。腕を伸ばしてボタンに届く 0.9m。
+const STAND_OFF := 9.0
+## 機械のどこを見るか。全高に対する割合。操作面(ボタンや投入口)はこのあたり。
+const VIEW_AIM := 0.6
+
 var _rng := RandomNumberGenerator.new()
 
 
@@ -70,6 +81,31 @@ static func counter_origin(side: float) -> Vector3:
 ## 貸機の向き。壁を背にして、店の中央(x = 0)へ前面を向ける。
 static func lender_yaw(side: float) -> float:
 	return PropModels.TRIPO_FRONT_YAW - side * PI * 0.5
+
+
+## 貸機の操作面。立ち位置の目線はここを見る。
+static func lender_face(side: float) -> Vector3:
+	return lender_origin(side) + Vector3(0.0, LENDER_HEIGHT * VIEW_AIM, 0.0)
+
+
+## 計数機の操作面。
+static func counter_face(side: float) -> Vector3:
+	return counter_origin(side) + Vector3(0.0, COUNTER_HEIGHT * VIEW_AIM, 0.0)
+
+
+## 貸機の前に立った目線。機械は店の中央を向いているので、中央側に立つ。
+static func lender_view(side: float) -> Transform3D:
+	return _standing_view(lender_origin(side), lender_face(side), side)
+
+
+## 計数機の前に立った目線。
+static func counter_view(side: float) -> Transform3D:
+	return _standing_view(counter_origin(side), counter_face(side), side)
+
+
+static func _standing_view(origin: Vector3, face: Vector3, side: float) -> Transform3D:
+	var eye := origin + Vector3(-side * STAND_OFF, STANDING_EYE, 0.0)
+	return Transform3D(Basis.IDENTITY, eye).looking_at(face, Vector3.UP)
 
 
 func _ready() -> void:

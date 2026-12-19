@@ -84,3 +84,44 @@ func test_counters_do_not_overlap_the_lenders() -> void:
 
 func test_counters_stay_inside_the_room_depth() -> void:
 	assert_float(_placed_counter(-1.0).end.z).is_less(ArcadeRoom.Z_FRONT)
+
+
+# --- 立ち位置の目線(#58) ---
+
+
+func _assert_view_faces(view: Transform3D, target: Vector3, label: String) -> void:
+	var eye := view.origin
+	(
+		assert_bool(absf(eye.x) < ArcadeRoom.HALF_WIDTH and eye.z > ArcadeRoom.Z_BACK)
+		. override_failure_message("%s の目線が店の外にある: %s" % [label, eye])
+		. is_true()
+	)
+	assert_bool(eye.z < ArcadeRoom.Z_FRONT).is_true()
+	# 立った人の目線: 床から 1.4〜1.7m(10 倍スケール)。
+	assert_float(eye.y - ArcadeRoom.FLOOR_Y).is_between(14.0, 17.0)
+	var forward := -view.basis.z
+	var to_target := (target - eye).normalized()
+	(
+		assert_float(forward.dot(to_target))
+		. override_failure_message("%s の目線が機械を向いていない" % label)
+		. is_greater(0.95)
+	)
+
+
+func test_the_lender_view_stands_in_front_of_the_lender() -> void:
+	var view := ArcadeRoom.lender_view(ArcadeRoom.PLAYER_SIDE)
+	_assert_view_faces(view, ArcadeRoom.lender_face(ArcadeRoom.PLAYER_SIDE), "貸機")
+
+
+func test_the_counter_view_stands_in_front_of_the_counter() -> void:
+	var view := ArcadeRoom.counter_view(ArcadeRoom.PLAYER_SIDE)
+	_assert_view_faces(view, ArcadeRoom.counter_face(ArcadeRoom.PLAYER_SIDE), "受付")
+
+
+func test_the_machine_faces_are_on_the_machines() -> void:
+	# 目線が狙う点は機械の前面の高さにある。床でも天井でもない。
+	var side := ArcadeRoom.PLAYER_SIDE
+	var lender := ArcadeRoom.lender_face(side) - ArcadeRoom.lender_origin(side)
+	assert_float(lender.y).is_between(0.0, ArcadeRoom.LENDER_HEIGHT)
+	var counter := ArcadeRoom.counter_face(side) - ArcadeRoom.counter_origin(side)
+	assert_float(counter.y).is_between(0.0, ArcadeRoom.COUNTER_HEIGHT)
