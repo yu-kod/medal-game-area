@@ -143,3 +143,18 @@ func test_you_change_seats_only_from_the_machine() -> void:
 	walk.walk_to(S.LENDER)
 	walk._unhandled_input(_key(StoreWalk.SEAT_RIGHT_KEY))
 	assert_array(steps).is_empty()
+
+
+func test_j_goes_out_to_work_and_back() -> void:
+	# 働くのは店の外の職場(#82)。J で出かけ、もう一度 J で店の台の前へ戻る。
+	var walk := _walk()
+	walk._unhandled_input(_key(StoreWalk.WORK_KEY))
+	assert_int(walk.current).is_equal(S.WORK)
+	walk._unhandled_input(_key(StoreWalk.WORK_KEY))
+	assert_int(walk.current).is_equal(S.MACHINE)
+
+
+func test_work_is_outside_the_store() -> void:
+	assert_bool(StoreWalk.is_outside(S.WORK)).is_true()
+	for spot in [S.MACHINE, S.LENDER, S.COUNTER]:
+		assert_bool(StoreWalk.is_outside(spot)).is_false()

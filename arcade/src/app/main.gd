@@ -34,6 +34,7 @@ var prize_shelf: PrizeShelf
 var machine_controls: MachineControls
 var shop_panel: MedalShopPanel
 var counter_panel: CounterPanel
+var work_panel: WorkPanel
 var store_walk: StoreWalk
 ## 台の前の視点。店内を歩いて戻ってくるときの行き先。
 var _machine_view: Transform3D
@@ -42,6 +43,8 @@ var _seat_view: Transform3D
 var _hud: DevHud
 var _curtain: LoadingCurtain
 var _walk_tween: Tween
+## 直前にいたのが店の外か。店の外との行き来は歩いて見せず、視点を切り替える。
+var _left_outside := false
 
 
 func _ready() -> void:
@@ -126,9 +129,13 @@ func _ready() -> void:
 	counter_panel = CounterPanel.create(wallet, storage, prize_shelf)
 	shop_panel.uses_toggle_key = false
 	counter_panel.uses_toggle_key = false
+	# 働くのは店の外の職場(#82)。J で出かけると画面が開く。
+	work_panel = WorkPanel.create(wallet, work_shift)
+	work_panel.uses_toggle_key = false
+	add_child(WorkSite.new())
 	var kiosks: Array[KioskPanel] = [
 		shop_panel,
-		WorkPanel.create(wallet, work_shift),
+		work_panel,
 		counter_panel,
 	]
 	for kiosk in kiosks:
@@ -226,6 +233,7 @@ func _build_store_walk() -> void:
 	# 画面を Esc で閉じたら台の前へ戻る。
 	shop_panel.closed.connect(store_walk.step_back_from.bind(StoreWalk.Spot.LENDER))
 	counter_panel.closed.connect(store_walk.step_back_from.bind(StoreWalk.Spot.COUNTER))
+	work_panel.closed.connect(store_walk.step_back_from.bind(StoreWalk.Spot.WORK))
 
 
 func _on_arrived(spot: int) -> void:
@@ -238,6 +246,9 @@ func _on_arrived(spot: int) -> void:
 		StoreWalk.Spot.COUNTER:
 			_walk_camera(ArcadeRoom.counter_view(ArcadeRoom.PLAYER_SIDE))
 			counter_panel.open()
+		StoreWalk.Spot.WORK:
+			_walk_camera(WorkSite.desk_view())
+			work_panel.open()
 		_:
 			_walk_camera(_machine_view)
 
@@ -257,17 +268,24 @@ func _on_seat_changed(station: PusherStation) -> void:
 
 
 func _on_left(spot: int) -> void:
+	_left_outside = StoreWalk.is_outside(spot)
 	match spot:
 		StoreWalk.Spot.LENDER:
 			shop_panel.close()
 		StoreWalk.Spot.COUNTER:
 			counter_panel.close()
+		StoreWalk.Spot.WORK:
+			work_panel.close()
 
 
 ## 視点を歩く速さで移す。瞬間移動にすると、どこへ来たのかが分からない。
+## 店の外との行き来は、歩いて見せると店の壁を突き抜けるので切り替える。
 func _walk_camera(target: Transform3D) -> void:
 	if _walk_tween != null:
 		_walk_tween.kill()
+	if _left_outside or StoreWalk.is_outside(store_walk.current):
+		camera.transform = target
+		return
 	_walk_tween = create_tween()
 	_walk_tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_walk_tween.tween_property(camera, "transform", target, WALK_SEC)

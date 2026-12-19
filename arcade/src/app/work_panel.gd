@@ -10,7 +10,7 @@ extends KioskPanel
 ## 稼ぎは押した回数ではなく費やした時間で決まり(WorkShift の間隔)、
 ## 間隔より早く押しても何も起きない。それを知らせる表示もしない。
 ##
-## 店内移動(Phase 3)が入るまでは、キーで画面を開いたことにする。
+## 店の外の職場(WorkSite)へ出かけると開く(#82、StoreWalk の WORK)。
 
 ## 開く・閉じる。J は job の J。投入(A / D / ← / → / Space)と検証用の W を避ける。
 const TOGGLE_KEY := KEY_J
