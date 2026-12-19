@@ -158,3 +158,13 @@ func test_work_is_outside_the_store() -> void:
 	assert_bool(StoreWalk.is_outside(S.WORK)).is_true()
 	for spot in [S.MACHINE, S.LENDER, S.COUNTER]:
 		assert_bool(StoreWalk.is_outside(spot)).is_false()
+
+
+func test_the_race_key_walks_to_the_race_and_back() -> void:
+	# メダル競馬の筐体の前へ(#88)。もう一度押すと台へ戻る。
+	var walk := _walk()
+	walk._unhandled_input(_key(StoreWalk.RACE_KEY))
+	assert_int(walk.current).is_equal(S.RACE)
+	assert_bool(StoreWalk.is_outside(S.RACE)).is_false()
+	walk._unhandled_input(_key(StoreWalk.RACE_KEY))
+	assert_int(walk.current).is_equal(S.MACHINE)
