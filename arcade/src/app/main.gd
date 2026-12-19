@@ -57,6 +57,7 @@ func _ready() -> void:
 	var now_unix := int(Time.get_unix_time_from_system())
 	# 手持ちは来店を記録する前に決める。記録した後だと初回が判定できない。
 	var starting_medals := StartingHand.medals_for(save_state, options)
+	save_state.cash += StartingHand.cash_for(save_state)
 	# 預かりの失効は「前回の来店から」で見る。来店を記録する前に判定しないと、
 	# 経過日数が常に 0 になって何年空けても失効しない。
 	storage = MedalStorage.from_state(save_state)

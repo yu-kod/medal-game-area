@@ -45,3 +45,14 @@ func test_demo_mode_keeps_the_old_observation_allowance() -> void:
 		StartingHand.DEMO_MEDALS
 	)
 	assert_int(StartingHand.medals_for(_returning(), {"demo": true, "credit": "5"})).is_equal(5)
+
+
+func test_a_first_visit_brings_some_cash() -> void:
+	# 初期資金(#80)。メダル 10 枚だけでは貸機で買えず、店を一周できない。
+	assert_int(StartingHand.cash_for(_first_visit())).is_equal(StartingHand.FIRST_VISIT_CASH)
+	assert_int(StartingHand.FIRST_VISIT_CASH).is_greater_equal(MedalShop.OPTIONS[0]["yen"])
+
+
+func test_a_returning_visit_brings_no_extra_cash() -> void:
+	# 現金はセーブに残るので、2 回目からは足さない。
+	assert_int(StartingHand.cash_for(_returning())).is_equal(0)
