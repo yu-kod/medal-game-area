@@ -35,6 +35,11 @@ jolt_physics_3d/simulation/velocity_steps=10
 jolt_physics_3d/simulation/position_steps=2
 jolt_physics_3d/simulation/baumgarte_stabilization_factor=0.2
 jolt_physics_3d/simulation/allow_sleep=true
+; 接触キャッシュの距離しきい値も長さと一緒に 10 倍する(#90)。
+; 既定の 0.001 は実寸 1m 前後の物体向けで、この世界では実質 10 倍厳しく、
+; ほぼ毎ステップ接触を計算し直していた。0.01 で物理 1 ステップが約半分になる。
+; 山が前へ進みやすくなり、還元率が大きく上がる(300 秒試験で 16〜29% → 90〜104%)。
+jolt_physics_3d/simulation/body_pair_contact_cache_distance_threshold=0.01
 ; 既定の penetration_slop=0.02 はコリジョン厚 0.024 とほぼ同じで、
 ; メダル同士がほぼ 1 枚分めり込むのを許してしまう。桁を下げる。
 jolt_physics_3d/simulation/penetration_slop=0.002
