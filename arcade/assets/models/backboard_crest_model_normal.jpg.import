@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cj2aw36rw84k2"
-path="res://.godot/imported/pusher_glass_side_panel_pusher_glass_side_panel_rm.jpg-dc4917842a3567582d29611e912c41fa.ctex"
+uid="uid://ual136hsu58k"
+path="res://.godot/imported/backboard_crest_model_normal.jpg-54ccfdb26d604da12cc375def6a2e38e.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "8a46d381ff6173ba01746cb9c9867ac8"
+"md5": "5b1b2be5423fba6fae47d8e5289586d9"
 }
 
 [deps]
 
-source_file="res://assets/models/pusher_glass_side_panel_pusher_glass_side_panel_rm.jpg"
-dest_files=["res://.godot/imported/pusher_glass_side_panel_pusher_glass_side_panel_rm.jpg-dc4917842a3567582d29611e912c41fa.ctex"]
+source_file="res://assets/models/backboard_crest_model_normal.jpg"
+dest_files=["res://.godot/imported/backboard_crest_model_normal.jpg-54ccfdb26d604da12cc375def6a2e38e.ctex"]
 
 [params]
 

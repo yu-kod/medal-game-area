@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dcve5c0xurdaj"
-path="res://.godot/imported/pusher_front_panel_pusher_front_panel_normal.jpg-6e656dc04a583cad3cc06bdf6cc06c20.ctex"
+uid="uid://6fivkvyhmfhl"
+path="res://.godot/imported/pusher_front_panel_model_normal.jpg-3f0a4e39e46c60b1409c643b723409f6.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "fd8cf4e02f7c96bf5512058815253548"
+"md5": "3fd8a7fa5f0317cd4e8d7702d0174f43"
 }
 
 [deps]
 
-source_file="res://assets/models/pusher_front_panel_pusher_front_panel_normal.jpg"
-dest_files=["res://.godot/imported/pusher_front_panel_pusher_front_panel_normal.jpg-6e656dc04a583cad3cc06bdf6cc06c20.ctex"]
+source_file="res://assets/models/pusher_front_panel_model_normal.jpg"
+dest_files=["res://.godot/imported/pusher_front_panel_model_normal.jpg-3f0a4e39e46c60b1409c643b723409f6.ctex"]
 
 [params]
 

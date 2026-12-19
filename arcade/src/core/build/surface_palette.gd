@@ -32,9 +32,10 @@ static func pusher_plate() -> StandardMaterial3D:
 	return _opaque(&"pusher_plate", Color(0.46, 0.47, 0.51), 0.55, 0.1)
 
 
-## 側壁・後壁。半光沢の黒。
+## 側壁・後壁。実機の台の中と同じ、磨いたステンレス。
+## 粗さを 0 近くまで下げると映り込む物が無い暗い店内では黒く沈むので、少し曇らせる。
 static func inner_wall() -> StandardMaterial3D:
-	return _opaque(&"inner_wall", Color(0.10, 0.11, 0.14), 0.45, 0.2)
+	return _opaque(&"inner_wall", Color(0.72, 0.74, 0.78), 0.22, 0.9)
 
 
 ## 払い出しシュートと受け皿。使い込まれたステンレス。
@@ -71,6 +72,11 @@ static func marquee_glow() -> StandardMaterial3D:
 ## 台の縁を走るラインライト。
 static func accent_glow() -> StandardMaterial3D:
 	return _emissive(&"accent_glow", Color(0.28, 0.72, 1.00), 2.2)
+
+
+## 側壁の上に並ぶ LED の粒。
+static func led_white() -> StandardMaterial3D:
+	return _emissive(&"led_white", Color(1.0, 0.96, 0.88), 3.0)
 
 
 ## クレジット表示が載るヘッダー帯。実機はここが背面から光っている。
