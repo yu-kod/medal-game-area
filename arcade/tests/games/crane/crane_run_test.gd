@@ -106,3 +106,14 @@ func test_the_claw_closes_only_from_grab_to_release() -> void:
 	for phase in [P.GRAB, P.LIFT, P.CARRY]:
 		run.phase = phase
 		assert_bool(run.claw_closed()).is_true()
+
+
+func test_timed_phases_report_how_far_they_are() -> void:
+	var run := _paid()
+	run.tick(0.5, true)
+	run.tick(0.1, false)
+	run.tick(0.5, true)
+	run.tick(0.1, false)
+	assert_float(run.progress()).is_equal(0.0)
+	run.tick(CraneRun.DROP_SEC * 0.5, false)
+	assert_float(run.progress()).is_equal_approx(0.5, 0.0001)

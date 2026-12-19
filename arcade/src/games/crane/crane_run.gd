@@ -16,7 +16,8 @@ enum Phase { IDLE, MOVE_RIGHT, MOVE_BACK, DROP, GRAB, LIFT, CARRY, RELEASE }
 ## 1 回の料金。現金だけで払う。メダルからモノへの道は作らない(設計書 6.1 の考え方)。
 const PRICE_YEN := 100
 ## アームが動ける範囲。取り出し口の真上(0, 0)から右へ x、奥へ y。単位は店の座標(10 倍スケール)。
-const REACH := Vector2(6.0, 5.0)
+## 筐体(CraneMachine)の取り出し口から奥のガラス際まで届く長さ。
+const REACH := Vector2(6.3, 6.3)
 ## 横移動の速さ。実寸で 15cm/秒。端から端まで 4 秒ほど。
 const MOVE_SPEED := 1.5
 ## 自動で進む段階の長さ(秒)。
@@ -40,6 +41,20 @@ func start(wallet: PlayerWallet) -> bool:
 		return false
 	phase = Phase.MOVE_RIGHT
 	return true
+
+
+## 時間で進む段階(DROP / GRAB / LIFT / RELEASE)の進み具合。0 から 1。ほかの段階では 0。
+func progress() -> float:
+	match phase:
+		Phase.DROP:
+			return _timer / DROP_SEC
+		Phase.GRAB:
+			return _timer / GRAB_SEC
+		Phase.LIFT:
+			return _timer / LIFT_SEC
+		Phase.RELEASE:
+			return _timer / RELEASE_SEC
+	return 0.0
 
 
 ## アームがつかんでいるか。つかむ段階から取り出し口の上で開くまで。
