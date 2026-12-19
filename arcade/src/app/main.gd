@@ -101,6 +101,8 @@ func _ready() -> void:
 	add_child(MedalShopPanel.create(wallet))
 	# 働く画面。J で開く / 閉じる。店内移動(Phase 3)が入るまではキーで代用する。
 	add_child(WorkPanel.create(wallet, work_shift))
+	# 受付カウンター。C で開く / 閉じる。手持ちは残らないので、帰る前に預けに来る場所。
+	add_child(CounterPanel.create(wallet, storage))
 	_hide_until_warm()
 
 	# 台と部屋が揃ってから焼く。メダルの金属感はこの映り込みで決まる。
