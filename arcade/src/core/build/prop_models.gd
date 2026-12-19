@@ -24,6 +24,10 @@ const FRONT_PANEL := "res://assets/models/pusher_front_panel.glb"
 const TOWER_TOPPER := "res://assets/models/tower_topper.glb"
 ## 貸機の隣のメダル計数機。
 const COUNTER := "res://assets/models/medal_counter.glb"
+## プッシャー筐体のガラスの左右のパネル。
+const GLASS_SIDE_PANEL := "res://assets/models/pusher_glass_side_panel.glb"
+## メダル 1 枚。MedalGeometry が描画メッシュとマテリアルをここから取る。
+const MEDAL := "res://assets/models/medal.glb"
 
 ## Tripo は前面を +X に向けて書き出す。この座標系では台の前は +Z なので、
 ## Y 軸まわりに -90° 回して前を揃える。
@@ -47,12 +51,15 @@ static func place(
 
 ## scene を yaw だけ回してから、親から見た箱 target にぴったり収まるよう軸ごとに拡縮する。
 ## 縦横比は保たない。既存の箱の面に板状のモデルを被せるときに使う。
+## mirror を立てると X を反転した鏡像にする。左右で対になる板を 1 つのモデルから作る用。
 static func fit(
-	parent: Node3D, node_name: String, scene: PackedScene, target: AABB, yaw := 0.0
+	parent: Node3D, node_name: String, scene: PackedScene, target: AABB, yaw := 0.0, mirror := false
 ) -> Node3D:
 	var model := scene.instantiate() as Node3D
 	model.name = node_name
 	var turn := Basis(Vector3.UP, yaw)
+	if mirror:
+		turn = Basis.from_scale(Vector3(-1.0, 1.0, 1.0)) * turn
 	model.basis = turn
 	var raw := bounds(model)
 	var factor := target.size / raw.size

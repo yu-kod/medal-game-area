@@ -76,3 +76,30 @@ func test_tower_topper_stays_below_the_ceiling_lights() -> void:
 	# 天井の蛍光灯(CEILING_Y - 0.8 前後、厚み 0.5)に刺さらない。
 	var top := PusherSpec.TOWER_CROWN_Y_TOP + PusherSpec.TOWER_TOPPER_HEIGHT
 	assert_float(top).is_less(ArcadeRoom.CEILING_Y - 1.2)
+
+
+# --- ガラス左右のパネル ---
+
+
+func test_glass_side_panels_leave_the_glass_clear() -> void:
+	# ガラス(と縦框)の外側だけを覆う。内側に入るとフィールドが見えなくなる。
+	for side in [-1.0, 1.0]:
+		var box := PusherSpec.glass_side_panel_box(side)
+		var inner := minf(absf(box.position.x), absf(box.end.x))
+		assert_float(inner).is_greater_equal(PusherSpec.GLASS_OPENING_HALF_WIDTH)
+
+
+func test_glass_side_panels_sit_on_the_front_of_the_boxes() -> void:
+	# 既存の箱(厚み PANEL_THICKNESS、GLASS_Z が中心)の手前の面から張り出す。
+	# 箱の中に入るとちらつき、離れすぎると浮いて見える。
+	var front_face := PusherSpec.GLASS_Z + PusherShell.PANEL_THICKNESS * 0.5
+	for side in [-1.0, 1.0]:
+		var box := PusherSpec.glass_side_panel_box(side)
+		assert_float(box.position.z).is_equal_approx(front_face, 0.001)
+		assert_float(box.position.y).is_equal_approx(PusherSpec.GLASS_Y_BOTTOM, 0.001)
+		assert_float(box.end.y).is_equal_approx(PusherSpec.GLASS_Y_TOP, 0.001)
+
+
+func test_glass_side_panels_reach_the_cabinet_edge() -> void:
+	var box := PusherSpec.glass_side_panel_box(1.0)
+	assert_float(box.end.x).is_equal_approx(PusherSpec.CABINET_HALF_WIDTH, 0.001)
