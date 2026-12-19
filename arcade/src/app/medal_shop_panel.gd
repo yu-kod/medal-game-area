@@ -20,9 +20,13 @@ const BUTTON_HEIGHT := 44.0
 const MARGIN := 24.0
 
 var wallet: PlayerWallet
+## 曜日を決める壁時計。テストで差し替えられるように外に出してある。
+var clock: Callable = Time.get_unix_time_from_system
 
 var _buttons: Array[Button] = []
 var _cash_label: Label
+## 曜日限定ボーナスの貼り紙。実機の POP 程度。何枚お得かは書かない。
+var _sign: Label
 
 
 ## 中身はツリーに入る前に組む。_ready() で add_child すると描画されないことがある。
@@ -33,8 +37,8 @@ static func create(target_wallet: PlayerWallet) -> MedalShopPanel:
 	panel.visible = false
 	panel.wallet = target_wallet
 	panel._build()
-	target_wallet.cash_changed.connect(panel._refresh.unbind(1))
-	panel._refresh()
+	target_wallet.cash_changed.connect(panel.refresh.unbind(1))
+	panel.refresh()
 	return panel
 
 
@@ -42,11 +46,29 @@ func option_buttons() -> Array[Button]:
 	return _buttons
 
 
+func sign_visible() -> bool:
+	return _sign.visible
+
+
+## 段の表示と押せる・押せないを読み直す。開いたときにも呼ぶ(曜日が変わっているかもしれない)。
+func refresh() -> void:
+	var table := MedalShop.options_on(_weekday())
+	var affordable := MedalShop.affordable_indices(wallet.cash())
+	for index in _buttons.size():
+		var option: Dictionary = table[index]
+		_buttons[index].text = "%d円  %d枚" % [option["yen"], option["medals"]]
+		_buttons[index].disabled = not index in affordable
+	_cash_label.text = "所持金 %d円" % wallet.cash()
+	_sign.visible = _weekday() == MedalShop.BONUS_WEEKDAY
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
 	if event.keycode == TOGGLE_KEY:
 		visible = not visible
+		if visible:
+			refresh()
 
 
 func _build() -> void:
@@ -67,24 +89,30 @@ func _build() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 
+	_sign = Label.new()
+	# 曜日は MedalShop.BONUS_WEEKDAY から出す。ここに曜日を書かない。
+	_sign.text = "本日 %s曜サービスデー" % "日月火水木金土"[MedalShop.BONUS_WEEKDAY]
+	_sign.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_sign.add_theme_color_override("font_color", Color(1.0, 0.78, 0.30))
+	column.add_child(_sign)
+
 	_cash_label = Label.new()
 	_cash_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(_cash_label)
 
 	for index in MedalShop.OPTIONS.size():
-		var option: Dictionary = MedalShop.OPTIONS[index]
 		var button := Button.new()
-		button.text = "%d円  %d枚" % [option["yen"], option["medals"]]
 		button.custom_minimum_size = Vector2(0.0, BUTTON_HEIGHT)
 		# キー操作で押されないように。投入の Space が貸機のボタンに吸われると事故になる。
 		button.focus_mode = Control.FOCUS_NONE
-		button.pressed.connect(MedalShop.purchase.bind(wallet, index))
+		button.pressed.connect(_buy.bind(index))
 		column.add_child(button)
 		_buttons.append(button)
 
 
-func _refresh() -> void:
-	var affordable := MedalShop.affordable_indices(wallet.cash())
-	for index in _buttons.size():
-		_buttons[index].disabled = not index in affordable
-	_cash_label.text = "所持金 %d円" % wallet.cash()
+func _buy(index: int) -> void:
+	MedalShop.purchase(wallet, index, _weekday())
+
+
+func _weekday() -> int:
+	return MedalShop.weekday_of(clock.call(), WorkControls.local_utc_offset_sec())
