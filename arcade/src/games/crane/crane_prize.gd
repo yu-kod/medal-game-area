@@ -4,6 +4,8 @@ extends RigidBody3D
 ## クレーンの景品(#70)。いまは丸いぬいぐるみ 1 種類。
 ## 形と重さは 1 種類に決め打ち。種類を増やすときに景品ごとの定義へ分ける。
 
+## セーブに残す景品の id(PlayerState.prizes)。
+const ID := "ball"
 ## 直径 10cm(10 倍スケール)。
 const RADIUS := 0.5
 ## 綿の詰まったぬいぐるみ。軽い。
