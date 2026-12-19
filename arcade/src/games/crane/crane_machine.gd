@@ -177,6 +177,14 @@ func _build_cabinet() -> void:
 		true,
 		clear
 	)
+	# 値段の札。前面の上。
+	var price := Label3D.new()
+	price.name = "PriceTag"
+	price.text = "1回 %d円" % CraneRun.PRICE_YEN
+	price.font_size = 96
+	price.pixel_size = 0.01
+	price.position = Vector3(0.0, CABINET_HEIGHT + 0.8, FIELD_HALF)
+	add_child(price)
 	# ガラスの壁。
 	var wall_height := CABINET_HEIGHT - FLOOR_TOP
 	var wall_y := FLOOR_TOP + wall_height * 0.5

@@ -33,6 +33,8 @@ var machine_controls: MachineControls
 var shop_panel: MedalShopPanel
 var counter_panel: CounterPanel
 var store_walk: StoreWalk
+var crane: CraneMachine
+var crane_controls: CraneControls
 ## 台の前の視点。店内を歩いて戻ってくるときの行き先。
 var _machine_view: Transform3D
 ## 席から見た目線。席を移ったら、新しい席にこれを当てる。
@@ -133,6 +135,7 @@ func _ready() -> void:
 	kiosk_audio.name = "KioskAudio"
 	add_child(kiosk_audio)
 	KioskPanel.connect_audio(kiosks, kiosk_audio)
+	_build_crane()
 	_build_store_walk()
 	_hide_until_warm()
 
@@ -202,6 +205,21 @@ func _exit_tree() -> void:
 		_save()
 
 
+## 景品コーナーのクレーン(#74)。取れた景品はセーブに残す。
+func _build_crane() -> void:
+	crane = CraneMachine.create(wallet)
+	crane.transform = Transform3D(ArcadeRoom.crane_basis(), ArcadeRoom.crane_origin())
+	add_child(crane)
+	crane.prize_won.connect(
+		func(id: String) -> void:
+			save_state.prizes.append(id)
+			_save()
+	)
+	crane_controls = CraneControls.create(crane)
+	add_child(crane_controls)
+	crane_controls.set_active(false)
+
+
 ## 店内の立ち位置をつなぐ(#58)。着いたらその機械の画面を開き、視点を移す。
 func _build_store_walk() -> void:
 	_machine_view = camera.transform
@@ -225,6 +243,7 @@ func _build_store_walk() -> void:
 func _on_arrived(spot: int) -> void:
 	# 台への投入は台の前でしか受け付けない。
 	machine_controls.set_process_unhandled_input(spot == StoreWalk.Spot.MACHINE)
+	crane_controls.set_active(spot == StoreWalk.Spot.CRANE)
 	match spot:
 		StoreWalk.Spot.LENDER:
 			_walk_camera(ArcadeRoom.lender_view(ArcadeRoom.PLAYER_SIDE))
@@ -232,6 +251,8 @@ func _on_arrived(spot: int) -> void:
 		StoreWalk.Spot.COUNTER:
 			_walk_camera(ArcadeRoom.counter_view(ArcadeRoom.PLAYER_SIDE))
 			counter_panel.open()
+		StoreWalk.Spot.CRANE:
+			_walk_camera(ArcadeRoom.crane_view())
 		_:
 			_walk_camera(_machine_view)
 

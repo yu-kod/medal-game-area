@@ -125,3 +125,19 @@ func test_the_machine_faces_are_on_the_machines() -> void:
 	assert_float(lender.y).is_between(0.0, ArcadeRoom.LENDER_HEIGHT)
 	var counter := ArcadeRoom.counter_face(side) - ArcadeRoom.counter_origin(side)
 	assert_float(counter.y).is_between(0.0, ArcadeRoom.COUNTER_HEIGHT)
+
+
+func test_the_crane_view_stands_in_front_of_the_crane() -> void:
+	# クレーン(#74)は左の壁際で、店の中央を向く。
+	_assert_view_faces(ArcadeRoom.crane_view(), ArcadeRoom.crane_face(), "クレーン")
+
+
+func test_the_crane_fits_inside_the_room() -> void:
+	var origin := ArcadeRoom.crane_origin()
+	var half := CraneMachine.CABINET_WIDTH * 0.5
+	assert_float(absf(origin.x) + half).is_less(ArcadeRoom.HALF_WIDTH)
+	assert_float(origin.z).is_between(ArcadeRoom.Z_BACK + half, ArcadeRoom.Z_FRONT - half)
+	# 前面(+Z)が店の中央(+X)を向く。
+	assert_vector(ArcadeRoom.crane_basis() * Vector3.BACK).is_equal_approx(
+		Vector3.RIGHT, Vector3.ONE * 0.001
+	)
