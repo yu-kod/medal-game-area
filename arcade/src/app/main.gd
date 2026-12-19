@@ -35,6 +35,7 @@ var machine_controls: MachineControls
 var shop_panel: MedalShopPanel
 var counter_panel: CounterPanel
 var work_panel: WorkPanel
+var race_panel: RacePanel
 var store_walk: StoreWalk
 ## 台の前の視点。店内を歩いて戻ってくるときの行き先。
 var _machine_view: Transform3D
@@ -121,7 +122,7 @@ func _ready() -> void:
 	machine_controls = MachineControls.create(island)
 	add_child(machine_controls)
 	# 店の機械の画面。貸機と受付は、その前に立つと開く(StoreWalk)。
-	# B: 貸機の前へ / C: 受付の前へ / Esc: 台の前へ戻る。働く(J)は店の外なので画面の開閉だけ。
+	# B: 貸機の前へ / C: 受付の前へ / H: 競馬の前へ / Esc: 台の前へ戻る。働く(J)は店の外なので画面の開閉だけ。
 	# 店ではどれか 1 台の前にしか立てないので、同時に 1 つだけ開く。
 	shop_panel = MedalShopPanel.create(wallet)
 	prize_shelf = PrizeShelf.from_state(save_state)
@@ -133,10 +134,15 @@ func _ready() -> void:
 	work_panel = WorkPanel.create(wallet, work_shift)
 	work_panel.uses_toggle_key = false
 	add_child(WorkSite.new())
+	# メダル競馬(#88)。H で筐体の前へ歩くと画面が開く。
+	# 種は起動時刻から。固定にすると、毎回同じ出走表と勝ち馬になって覚えられてしまう。
+	race_panel = RacePanel.create(wallet, HorseRace.new(int(Time.get_unix_time_from_system())))
+	race_panel.uses_toggle_key = false
 	var kiosks: Array[KioskPanel] = [
 		shop_panel,
 		work_panel,
 		counter_panel,
+		race_panel,
 	]
 	for kiosk in kiosks:
 		add_child(kiosk)
@@ -234,6 +240,7 @@ func _build_store_walk() -> void:
 	shop_panel.closed.connect(store_walk.step_back_from.bind(StoreWalk.Spot.LENDER))
 	counter_panel.closed.connect(store_walk.step_back_from.bind(StoreWalk.Spot.COUNTER))
 	work_panel.closed.connect(store_walk.step_back_from.bind(StoreWalk.Spot.WORK))
+	race_panel.closed.connect(store_walk.step_back_from.bind(StoreWalk.Spot.RACE))
 
 
 func _on_arrived(spot: int) -> void:
@@ -249,6 +256,9 @@ func _on_arrived(spot: int) -> void:
 		StoreWalk.Spot.WORK:
 			_walk_camera(WorkSite.desk_view())
 			work_panel.open()
+		StoreWalk.Spot.RACE:
+			_walk_camera(ArcadeRoom.race_view())
+			race_panel.open()
 		_:
 			_walk_camera(_machine_view)
 
@@ -276,6 +286,8 @@ func _on_left(spot: int) -> void:
 			counter_panel.close()
 		StoreWalk.Spot.WORK:
 			work_panel.close()
+		StoreWalk.Spot.RACE:
+			race_panel.close()
 
 
 ## 視点を歩く速さで移す。瞬間移動にすると、どこへ来たのかが分からない。
