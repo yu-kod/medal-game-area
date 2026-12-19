@@ -123,3 +123,24 @@ func test_the_counter_has_no_way_to_cash() -> void:
 	var panel := _panel(_wallet_with(0), MedalStorage.new())
 	for forbidden in ["to_cash", "cash_out", "refund", "exchange_to_cash", "sell_medals"]:
 		assert_bool(panel.has_method(forbidden)).is_false()
+
+
+func test_submitting_a_name_writes_it_on_the_case() -> void:
+	var storage := MedalStorage.new()
+	var panel := _panel(_wallet_with(0), storage)
+
+	panel.name_field().text_submitted.emit("  ゆう  ")
+
+	assert_str(storage.case_name).is_equal("ゆう")
+	assert_str(panel.title_text()).contains("ゆう")
+
+
+func test_the_name_field_is_limited_to_the_tag_length() -> void:
+	var panel := _panel(_wallet_with(0), MedalStorage.new())
+	assert_int(panel.name_field().max_length).is_equal(MedalStorage.NAME_MAX_LENGTH)
+
+
+func test_the_name_field_starts_with_the_saved_name() -> void:
+	var storage := MedalStorage.new()
+	storage.set_case_name("ゆう")
+	assert_str(_panel(_wallet_with(0), storage).name_field().text).is_equal("ゆう")
