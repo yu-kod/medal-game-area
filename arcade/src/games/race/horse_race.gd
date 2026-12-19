@@ -28,6 +28,8 @@ var odds: Array[float] = []
 var bets: Array[int] = []
 ## 賭けを受け付けているか。走らせたら次のレースまで受け付けない。
 var open := false
+## decide() で決めて、まだ払っていない勝ち馬。無ければ -1。
+var winner := -1
 
 var _rng := RandomNumberGenerator.new()
 
@@ -65,19 +67,36 @@ func bet(wallet: PlayerWallet, horse: int, medals: int) -> bool:
 
 ## 走らせる。勝ち馬に賭けたぶんを払い戻し、勝ち馬の番号を返す。
 func run(wallet: PlayerWallet) -> int:
+	var decided := decide()
+	settle(wallet)
+	return decided
+
+
+## 受付を締めて勝ち馬を決める。払い戻しはまだしない(#88)。
+## 画面はこの結果を見せながら走らせ、ゴールしてから settle() で払う。
+func decide() -> int:
 	open = false
 	var total := 0.0
 	for strength in strengths:
 		total += strength
 	var pick := _rng.randf() * total
-	var winner := HORSES - 1
+	winner = HORSES - 1
 	for horse in HORSES:
 		pick -= strengths[horse]
 		if pick < 0.0:
 			winner = horse
 			break
-	var payout := int(floor(bets[winner] * odds[winner]))
+	return winner
+
+
+## 決めた勝ち馬に賭けたぶんを払い戻し、払った枚数を返す。2 度目からは 0。
+func settle(wallet: PlayerWallet) -> int:
+	if winner < 0:
+		return 0
+	var paid_horse := winner
+	winner = -1
+	var payout := int(floor(bets[paid_horse] * odds[paid_horse]))
 	if payout > 0:
 		wallet.add_medals(payout)
-	finished.emit(winner, payout)
-	return winner
+	finished.emit(paid_horse, payout)
+	return payout

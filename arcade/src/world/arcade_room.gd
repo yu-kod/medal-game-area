@@ -53,6 +53,13 @@ const STAND_OFF := 9.0
 ## 機械のどこを見るか。全高に対する割合。操作面(ボタンや投入口)はこのあたり。
 const VIEW_AIM := 0.6
 
+# --- メダル競馬(#88) ---
+
+## 筐体の大きさ。実機の大型機は幅 3m 超だが、通路と台の席を塞がない幅にしてある。
+const RACE_SIZE := Vector3(16.0, 16.0, 4.0)
+## 店の入口側の壁際、通路の正面。台の席は背中側にあたる。
+const RACE_CENTER := Vector3(0.0, FLOOR_Y + 8.0, Z_FRONT - 2.0)
+
 var _rng := RandomNumberGenerator.new()
 
 
@@ -103,6 +110,24 @@ static func counter_view(side: float) -> Transform3D:
 	return _standing_view(counter_origin(side), counter_face(side), side)
 
 
+## メダル競馬の筐体が占める範囲。
+static func race_bounds() -> AABB:
+	return AABB(RACE_CENTER - RACE_SIZE * 0.5, RACE_SIZE)
+
+
+## メダル競馬の画面。筐体は店の奥(-z)を向いている。
+static func race_face() -> Vector3:
+	var box := race_bounds()
+	return Vector3(RACE_CENTER.x, FLOOR_Y + RACE_SIZE.y * VIEW_AIM, box.position.z)
+
+
+## メダル競馬の前に立った目線。
+static func race_view() -> Transform3D:
+	var face := race_face()
+	var eye := Vector3(face.x, FLOOR_Y + STANDING_EYE, face.z - STAND_OFF)
+	return Transform3D(Basis.IDENTITY, eye).looking_at(face, Vector3.UP)
+
+
 static func _standing_view(origin: Vector3, face: Vector3, side: float) -> Transform3D:
 	var eye := origin + Vector3(-side * STAND_OFF, STANDING_EYE, 0.0)
 	return Transform3D(Basis.IDENTITY, eye).looking_at(face, Vector3.UP)
@@ -115,6 +140,7 @@ func _ready() -> void:
 	_build_neighbours()
 	_build_lenders()
 	_build_counters()
+	_build_race()
 
 
 func _build_shell() -> void:
@@ -276,3 +302,26 @@ func _build_counters() -> void:
 			counter_origin(side),
 			lender_yaw(side)
 		)
+
+
+## メダル競馬の筐体(#88)。箱で組む。遊ぶ画面は RacePanel で、ここは見た目だけ。
+func _build_race() -> void:
+	var body := StandardMaterial3D.new()
+	body.albedo_color = Color(0.10, 0.08, 0.14)
+	body.roughness = 0.6
+	PropBuilder.static_box(self, "RaceCabinet", RACE_SIZE, RACE_CENTER, body)
+
+	# 芝のコースが光る画面。店内は暗いので、自分で光らせないと見えない。
+	var turf := StandardMaterial3D.new()
+	turf.albedo_color = Color(0.15, 0.55, 0.25)
+	turf.emission_enabled = true
+	turf.emission = Color(0.2, 0.8, 0.35)
+	turf.emission_energy_multiplier = 1.5
+	var face := race_face()
+	PropBuilder.decor_box(
+		self,
+		"RaceScreen",
+		Vector3(RACE_SIZE.x - 2.0, RACE_SIZE.y * 0.45, 0.1),
+		Vector3(face.x, face.y, face.z - 0.06),
+		turf
+	)

@@ -102,3 +102,32 @@ func test_in_the_long_run_the_house_keeps_its_cut() -> void:
 		race.run(wallet)
 	var rate := float(wallet.medals()) / spent
 	assert_float(rate).is_between(HorseRace.RETURN_RATE - 0.08, HorseRace.RETURN_RATE + 0.03)
+
+
+# --- 決めるのと払うのを分ける(#88)。画面はゴールしてから払い戻す ---
+
+
+func test_deciding_closes_bets_without_paying() -> void:
+	var wallet := _wallet_with(60)
+	var race := _race()
+	for horse in HorseRace.HORSES:
+		race.bet(wallet, horse, 10)
+
+	var winner := race.decide()
+
+	assert_int(winner).is_between(0, HorseRace.HORSES - 1)
+	assert_bool(race.open).is_false()
+	assert_int(wallet.medals()).is_equal(0)
+
+
+func test_settling_pays_the_decided_winner_once() -> void:
+	var wallet := _wallet_with(60)
+	var race := _race()
+	for horse in HorseRace.HORSES:
+		race.bet(wallet, horse, 10)
+	var winner := race.decide()
+	var expected := int(floor(10 * race.odds[winner]))
+
+	assert_int(race.settle(wallet)).is_equal(expected)
+	assert_int(race.settle(wallet)).is_equal(0)
+	assert_int(wallet.medals()).is_equal(expected)

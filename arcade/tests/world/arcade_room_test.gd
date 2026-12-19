@@ -125,3 +125,23 @@ func test_the_machine_faces_are_on_the_machines() -> void:
 	assert_float(lender.y).is_between(0.0, ArcadeRoom.LENDER_HEIGHT)
 	var counter := ArcadeRoom.counter_face(side) - ArcadeRoom.counter_origin(side)
 	assert_float(counter.y).is_between(0.0, ArcadeRoom.COUNTER_HEIGHT)
+
+
+# --- メダル競馬の筐体(#88) ---
+
+
+func test_the_race_cabinet_stands_inside_the_room_clear_of_the_counters() -> void:
+	var box := ArcadeRoom.race_bounds()
+	assert_float(box.position.x).is_greater(-ArcadeRoom.HALF_WIDTH)
+	assert_float(box.end.x).is_less(ArcadeRoom.HALF_WIDTH)
+	assert_float(box.end.z).is_less_equal(ArcadeRoom.Z_FRONT)
+	assert_float(box.end.y).is_less(ArcadeRoom.CEILING_Y)
+	# 台の席(原点、目線は z = 7)より手前にあり、座った人とぶつからない。
+	assert_float(box.position.z).is_greater(PusherSpec.VIEW_EYE.z + ArcadeRoom.STAND_OFF)
+	for side in [-1.0, 1.0]:
+		assert_bool(box.intersects(_placed_counter(side))).is_false()
+		assert_bool(box.intersects(_placed_lender(side))).is_false()
+
+
+func test_the_race_view_stands_in_front_of_the_race_cabinet() -> void:
+	_assert_view_faces(ArcadeRoom.race_view(), ArcadeRoom.race_face(), "競馬")
