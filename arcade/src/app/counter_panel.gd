@@ -9,6 +9,7 @@ extends KioskPanel
 ## 「2 ケースと端数」が見えることのほうが合計枚数より大事。
 ## 失効までの日数は出さない。実機のカウンターにも出ていない。
 ## 現金に換える口は作らない(§6.1)。
+## 景品はここで手持ちのメダルと交換する(#78、PrizeShelf)。
 ##
 ## 店内移動(Phase 3)が入るまでは、キーでカウンターの前に立ったことにする。
 
@@ -21,28 +22,34 @@ const MARGIN := 24.0
 
 var wallet: PlayerWallet
 var storage: MedalStorage
+var shelf: PrizeShelf
 
 var _title: Label
 var _name: LineEdit
 var _cases: VBoxContainer
 var _deposit: Button
 var _withdraw: Button
+var _prizes: Array[Button] = []
 
 
 ## 中身はツリーに入る前に組む。_ready() で add_child すると描画されないことがある。
-static func create(target_wallet: PlayerWallet, target_storage: MedalStorage) -> CounterPanel:
+static func create(
+	target_wallet: PlayerWallet, target_storage: MedalStorage, target_shelf: PrizeShelf = null
+) -> CounterPanel:
 	var panel := CounterPanel.new()
 	panel.name = "CounterPanel"
 	panel.layer = LAYER
 	panel.visible = false
 	panel.wallet = target_wallet
 	panel.storage = target_storage
+	panel.shelf = target_shelf if target_shelf != null else PrizeShelf.new()
 	panel._build()
 	# 入力中の文字を消さないよう、名前欄に写すのは開いた最初と確定したときだけ。
 	panel._name.text = target_storage.case_name
 	target_wallet.medals_changed.connect(panel._refresh.unbind(1))
 	target_storage.stored_changed.connect(panel._refresh.unbind(1))
 	target_storage.case_name_changed.connect(panel._refresh.unbind(1))
+	panel.shelf.changed.connect(panel._refresh)
 	panel._refresh()
 	return panel
 
@@ -53,6 +60,11 @@ func deposit_button() -> Button:
 
 func withdraw_button() -> Button:
 	return _withdraw
+
+
+## 景品の交換ボタン。PrizeShelf.CATALOG と同じ並び。
+func prize_buttons() -> Array[Button]:
+	return _prizes
 
 
 func name_field() -> LineEdit:
@@ -110,6 +122,20 @@ func _build() -> void:
 	)
 	column.add_child(_withdraw)
 
+	var prize_title := _line("景品交換")
+	column.add_child(prize_title)
+	for index in PrizeShelf.CATALOG.size():
+		var item: Dictionary = PrizeShelf.CATALOG[index]
+		var button := _button("")
+		button.pressed.connect(
+			func() -> void:
+				var price: int = item["medals"]
+				if shelf.exchange(wallet, index):
+					medals_moved.emit(price)
+		)
+		column.add_child(button)
+		_prizes.append(button)
+
 
 func _button(text: String) -> Button:
 	var button := Button.new()
@@ -135,6 +161,13 @@ func _refresh() -> void:
 
 	_deposit.disabled = wallet.medals() <= 0
 	_withdraw.disabled = storage.total() <= 0
+	for index in _prizes.size():
+		var item: Dictionary = PrizeShelf.CATALOG[index]
+		var owned := shelf.count_of(item["id"])
+		_prizes[index].text = (
+			"%s  %d枚%s" % [item["name"], item["medals"], ("  (%d個)" % owned) if owned > 0 else ""]
+		)
+		_prizes[index].disabled = wallet.medals() < int(item["medals"])
 
 
 func _moved(count: int) -> void:

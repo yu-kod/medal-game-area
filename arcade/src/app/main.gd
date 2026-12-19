@@ -29,6 +29,8 @@ var storage: MedalStorage
 var experience: Experience
 ## 台の 1 回あたりのレート。XP の段で、働く額と同じ倍率に揃えて上がる。
 var stake: MachineStake
+## 取った景品(#78)。受付でメダルと交換する。
+var prize_shelf: PrizeShelf
 var machine_controls: MachineControls
 var shop_panel: MedalShopPanel
 var counter_panel: CounterPanel
@@ -118,7 +120,9 @@ func _ready() -> void:
 	# B: 貸機の前へ / C: 受付の前へ / Esc: 台の前へ戻る。働く(J)は店の外なので画面の開閉だけ。
 	# 店ではどれか 1 台の前にしか立てないので、同時に 1 つだけ開く。
 	shop_panel = MedalShopPanel.create(wallet)
-	counter_panel = CounterPanel.create(wallet, storage)
+	prize_shelf = PrizeShelf.from_state(save_state)
+	prize_shelf.changed.connect(_save)
+	counter_panel = CounterPanel.create(wallet, storage, prize_shelf)
 	shop_panel.uses_toggle_key = false
 	counter_panel.uses_toggle_key = false
 	var kiosks: Array[KioskPanel] = [
@@ -192,6 +196,7 @@ func _save() -> void:
 	work_shift.write_to(save_state)
 	storage.write_to(save_state)
 	experience.write_to(save_state)
+	prize_shelf.write_to(save_state)
 	SaveStore.save(save_state)
 
 
