@@ -8,8 +8,8 @@ extends RefCounted
 ## 手持ちが毎回消えることが、預かりと失効という仕組みが要る理由そのもの。
 ## §7.3 の「残高は常にゼロ付近を推移する」もここに乗っている。
 ##
-## いま実際に持っているのは現金・来店日・今日のシフト・預かりメダル。
-## xp / xp_tier / prizes は
+## いま実際に持っているのは現金・来店日・今日のシフト・預かりメダル・XP。
+## prizes は
 ## それぞれの担当チケットで足す。**項目が増えても古いセーブは読める**ように、
 ## 欠けている項目は既定値で埋める。
 
@@ -26,6 +26,10 @@ var stored_last_visit := 0
 var daily_work_remaining := 0
 ## daily_work_remaining がどの日のものか。WorkShift.day_of() の値。0 は未就労。
 var daily_work_date := 0
+## 通算の XP(Experience)。台に入れた枚数。
+var xp := 0
+## XP から決まる段。読み込みでは使わず XP から出し直す(書き換え対策)。記録として残す。
+var xp_tier := 0
 ## 預かりメダルの枚数(MedalStorage)。
 var stored_medals := 0
 ## 預かりケースの札に書く名前。
@@ -40,6 +44,8 @@ func to_dict() -> Dictionary:
 		"stored_last_visit": stored_last_visit,
 		"daily_work_remaining": daily_work_remaining,
 		"daily_work_date": daily_work_date,
+		"xp": xp,
+		"xp_tier": xp_tier,
 		"stored_medals": stored_medals,
 		"stored_case_name": stored_case_name,
 	}
@@ -55,6 +61,8 @@ static func from_dict(data: Dictionary) -> PlayerState:
 	state.stored_last_visit = _read_int(data, "stored_last_visit")
 	state.daily_work_remaining = _read_int(data, "daily_work_remaining")
 	state.daily_work_date = _read_int(data, "daily_work_date")
+	state.xp = _read_int(data, "xp")
+	state.xp_tier = _read_int(data, "xp_tier")
 	state.stored_medals = _read_int(data, "stored_medals")
 	state.stored_case_name = _read_string(data, "stored_case_name")
 	return state

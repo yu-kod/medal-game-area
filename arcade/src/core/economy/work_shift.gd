@@ -36,7 +36,16 @@ const SECONDS_PER_DAY := 86400
 ## 1 ミリ秒はプレイヤーには区別できない。
 const PACE_TOLERANCE_SEC := 0.001
 
-## 今日の残り(円)。
+## 収入の倍率(XP の段、設計書 §7.1)。1 回の作業の額にだけ掛かる。
+##
+## シフトの長さ・作業の間隔は変わらないので、1 日に稼げる額も同じ倍率で増える。
+## 消費側(MachineStake)と必ず同じ値にする。Experience.link() が揃えて入れる。
+var income_multiplier := 1:
+	set(next):
+		income_multiplier = maxi(1, next)
+
+## 今日の残り。**倍率を掛ける前の額**(基本の時給で数えた円)で持つ。
+## 段が日の途中で上がっても、残りの作業回数は変わらない。
 var remaining := DAILY_CAP_YEN
 ## remaining がどの日のものか。day_of() の値。0 はまだ働いていない。
 var work_day := 0
@@ -86,20 +95,21 @@ func work(wallet: PlayerWallet, now_unix: float, utc_offset_sec := 0, steady_sec
 		return 0
 	if remaining <= 0:
 		return 0
-	var pay := mini(YEN_PER_TASK, remaining)
+	var base := mini(YEN_PER_TASK, remaining)
 	# 現金を足すと cash_changed 経由で保存が走る。残りを先に減らしておかないと、
 	# 減る前の残りが保存されてしまう。
-	remaining -= pay
+	remaining -= base
 	_last_task_steady = steady
+	var pay := base * income_multiplier
 	wallet.add_cash(pay)
 	return pay
 
 
-## 今日あと何円稼げるか。読むだけで状態は変えない。
+## 今日あと何円稼げるか(倍率込み)。読むだけで状態は変えない。
 func remaining_today(now_unix: float, utc_offset_sec := 0) -> int:
 	if day_of(now_unix, utc_offset_sec) > work_day:
-		return DAILY_CAP_YEN
-	return remaining
+		return DAILY_CAP_YEN * income_multiplier
+	return remaining * income_multiplier
 
 
 ## 日付が進んでいたらシフトを満タンに戻す。

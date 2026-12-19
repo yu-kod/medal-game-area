@@ -17,6 +17,8 @@ var station_count := PusherSpec.DEFAULT_STATION_COUNT
 ## プレイヤーが座っている席。ここだけ物理を回す。
 var player_index := 0
 var wallet: PlayerWallet
+## 台の 1 回あたりのレート。プレイヤーの席にだけ渡す。XP の段で上がる(MachineStake)。
+var stake: MachineStake
 var demo_running := false
 
 var stations: Array[PusherStation] = []
@@ -35,6 +37,7 @@ func _ready() -> void:
 		station.transform = PusherSpec.station_transform(index, station_count)
 		if station.simulated:
 			station.wallet = wallet
+			station.stake = stake
 			station.demo_running = demo_running
 		add_child(station)
 		stations.append(station)

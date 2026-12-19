@@ -15,6 +15,9 @@ extends Node3D
 
 ## 既定は手で遊ぶ状態。自動投入も計器も、見たいときに --demo / --debug で足す。
 const DEFAULT_CREDIT := 900
+## XP は投入ごとに増えるので、毎回は書かない。この枚数ごとに書き出す。
+## 落ちたときに失うのは最大でこのぶんだけ。終了時と段が上がったときにも書く。
+const XP_SAVE_EVERY := 50
 
 var room: ArcadeRoom
 var island: PusherIsland
@@ -23,6 +26,9 @@ var camera: Camera3D
 var save_state: PlayerState
 var work_shift: WorkShift
 var storage: MedalStorage
+var experience: Experience
+## 台の 1 回あたりのレート。XP の段で、働く額と同じ倍率に揃えて上がる。
+var stake: MachineStake
 
 
 func _ready() -> void:
@@ -61,10 +67,17 @@ func _ready() -> void:
 	storage.stored_changed.connect(_on_stored_changed)
 	# 今日のシフト。再起動しても上限は戻らない。
 	work_shift = WorkShift.from_state(save_state)
+	# XP の段を、働く額と台のレートに同時に効かせる(設計書 §7.3)。
+	# 片方だけ繋ぐ口は無い。収入だけ伸びると即座にインクリメンタルになる。
+	experience = Experience.from_state(save_state)
+	stake = MachineStake.new()
+	experience.link(work_shift, stake)
+	experience.tier_changed.connect(_save.unbind(1))
 
 	island = PusherIsland.new()
 	island.name = "PusherIsland"
 	island.wallet = wallet
+	island.stake = stake
 	island.station_count = int(options.get("stations", PusherSpec.DEFAULT_STATION_COUNT))
 	island.demo_running = options.has("demo")
 	# プレイヤーの席が島の設置位置に来るよう、島ごとずらす。
@@ -74,6 +87,8 @@ func _ready() -> void:
 		- PusherSpec.station_transform(island.player_index, island.station_count).origin
 	)
 	add_child(island)
+
+	island.player_station().medal_inserted.connect(_on_medal_inserted)
 
 	camera = Camera3D.new()
 	camera.name = "PlayerView"
@@ -121,14 +136,35 @@ func _ready() -> void:
 ## 1 回までなので、書き込みはそれ以上の頻度にならない。間引きは要らない。
 func _on_cash_changed(cash: int) -> void:
 	save_state.cash = cash
-	work_shift.write_to(save_state)
-	SaveStore.save(save_state)
+	_save()
 
 
 ## 預かりが動いたら書き出す。手持ちは保存しないので、預けた時点で残すしかない。
 func _on_stored_changed(_total: int) -> void:
+	_save()
+
+
+## 台に入れた 1 回ぶんを XP にする。XP はレートに関係なく「投入 1 回」で数える。
+## レートで数えると上の段ほど XP が速く貯まり、段の間隔を広げた意味が薄れる。
+func _on_medal_inserted() -> void:
+	experience.gain(1)
+	if experience.xp % XP_SAVE_EVERY == 0:
+		_save()
+
+
+## 動いているものを全部セーブに写して書き出す。現金は wallet が持つので別に写す。
+func _save() -> void:
+	work_shift.write_to(save_state)
 	storage.write_to(save_state)
+	experience.write_to(save_state)
 	SaveStore.save(save_state)
+
+
+## 終わるとき。XP は間引いて書いているので、端数をここで残す。
+## 窓を閉じても --seconds で抜けても通る。
+func _exit_tree() -> void:
+	if save_state != null:
+		_save()
 
 
 ## 既定は台が決める観覧位置。`--cam` / `--look` / `--fov` で上書きできる。
