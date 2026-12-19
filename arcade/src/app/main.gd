@@ -151,6 +151,12 @@ func _ready() -> void:
 	kiosk_audio.name = "KioskAudio"
 	add_child(kiosk_audio)
 	KioskPanel.connect_audio(kiosks, kiosk_audio)
+	# 隣の台から漏れ聞こえるメダルの音(#92)。
+	add_child(
+		StoreAmbience.create(
+			ArcadeRoom.neighbour_sound_spots(), MedalSoundPicker.from_assets(20261220)
+		)
+	)
 	_build_store_walk()
 	_hide_until_warm()
 

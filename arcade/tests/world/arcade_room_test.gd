@@ -17,6 +17,17 @@ func test_neighbour_cabinets_fit_in_one_bay() -> void:
 	assert_float(PropModels.bounds(cabinet).size.x).is_less(ArcadeRoom.BAY_PITCH)
 
 
+func test_neighbour_sounds_come_from_inside_the_room() -> void:
+	# 環境音(#92)の音源は隣の台の位置。店の外から聞こえない。
+	for spot in ArcadeRoom.neighbour_sound_spots():
+		assert_float(absf(spot.x)).is_less(ArcadeRoom.HALF_WIDTH)
+		assert_float(spot.y).is_between(ArcadeRoom.FLOOR_Y, ArcadeRoom.CEILING_Y)
+		assert_float(spot.z).is_between(ArcadeRoom.Z_BACK, ArcadeRoom.Z_FRONT)
+	assert_int(ArcadeRoom.neighbour_sound_spots().size()).is_equal(
+		ArcadeRoom.NEIGHBOUR_SLOTS.size()
+	)
+
+
 func test_neighbour_cabinets_stay_below_the_ceiling() -> void:
 	var tallest := ArcadeRoom.NEIGHBOUR_HEIGHT + ArcadeRoom.NEIGHBOUR_HEIGHT_SPREAD_UP
 	assert_float(ArcadeRoom.FLOOR_Y + tallest).is_less(ArcadeRoom.CEILING_Y)
