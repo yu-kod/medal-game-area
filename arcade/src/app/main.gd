@@ -157,28 +157,13 @@ func _parse_vector(text: String, fallback: Vector3) -> Vector3:
 	return Vector3(float(parts[0]), float(parts[1]), float(parts[2]))
 
 
-## 盤面ができあがるまで画面を隠す。
-##
-## 台はメダルを上から降らせ、積もるのを待ち、盤を 1 往復させてから運転に入る。
-## その準備の様子は台の中の出来事ではないので見せない。
-## 実機で言えば、開店前に店員が盤面を均している時間にあたる。
+## 盤面ができあがるまで画面を隠す。準備中であることと進み具合を出す(LoadingCurtain)。
 func _hide_until_warm() -> void:
-	var curtain := CanvasLayer.new()
-	curtain.name = "WarmupCurtain"
-	curtain.layer = 64
-
-	var fill := ColorRect.new()
-	fill.color = Color(0.012, 0.013, 0.018)
-	fill.set_anchors_preset(Control.PRESET_FULL_RECT)
-	curtain.add_child(fill)
+	var station := island.player_station()
+	var curtain := LoadingCurtain.create()
+	curtain.source = station.warmup_progress
 	add_child(curtain)
-
-	island.player_station().warmed_up.connect(
-		func() -> void:
-			var fade := create_tween()
-			fade.tween_property(fill, "modulate:a", 0.0, 0.6)
-			fade.tween_callback(curtain.queue_free)
-	)
+	station.warmed_up.connect(curtain.finish)
 
 
 ## 指定秒で成績を出して終了する。
