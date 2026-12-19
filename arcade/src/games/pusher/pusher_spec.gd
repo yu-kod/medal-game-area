@@ -398,6 +398,55 @@ const CABINET_Z_FRONT := 4.20
 ## クレジット表示は抽選モニターの中へ移したので、その上の帯はもう持たない。
 ## 店内で最初に目に入る発光面は、島の中央塔(TOWER_*)が受け持つ。
 
+# --- 丸椅子 ---
+#
+# メダルコーナーの席の前に置く背もたれの無い丸椅子。見た目だけで当たり判定は持たない。
+# モデルは PropModels.STOOL。
+
+## 座面の高さ。床から 650mm。フィールド面(床上 950mm)を座って見下ろせる高さ。
+const STOOL_HEIGHT := 6.50
+## 筐体の前面から 330mm 手前。座った目線(VIEW_EYE)の真下あたりに来る。
+const STOOL_Z := CABINET_Z_FRONT + 3.30
+
+# --- メダルカップ ---
+#
+# 受け皿の右脇、払い出し口の横を塞ぐ棚(PusherShell の MouthPanel)の上面に置く。
+# 受け皿の中に置くと払い出されたメダルの物理と重なるので、必ず棚の上。
+# モデルは PropModels.CUP。見た目だけで当たり判定は持たない。
+
+## 実物のメダルカップは高さ 100mm 前後。
+const CUP_HEIGHT := 1.0
+
+
+## カップの置き場所。棚の上面(GLASS_Y_BOTTOM)の中央。
+static func cup_origin() -> Vector3:
+	var ledge_x_inner := TRAY_HALF_WIDTH + TRAY_WALL_THICKNESS
+	return Vector3(
+		(ledge_x_inner + CABINET_HALF_WIDTH) * 0.5,
+		GLASS_Y_BOTTOM,
+		(GLASS_Z + CABINET_Z_FRONT) * 0.5
+	)
+
+
+# --- 前面パネル ---
+#
+# 受け皿より下の前面(PusherShell の CabinetApron)に被せる、見た目だけのパネル。
+# 箱(当たり判定)はそのまま残し、その手前に薄く重ねる。モデルは PropModels.FRONT_PANEL。
+
+## 前面の箱の上端。受け皿の床から 20mm 下。PusherShell の CabinetApron と共有する。
+const APRON_Y_TOP := TRAY_FLOOR_Y - 0.2
+## パネルの厚み。箱の手前にこれだけ張り出す。
+const FRONT_PANEL_DEPTH := 0.15
+
+
+## パネルが収まる箱。筐体の幅いっぱい、床から前面の箱の上端まで。
+static func front_panel_box() -> AABB:
+	return AABB(
+		Vector3(-CABINET_HALF_WIDTH, CABINET_Y_BOTTOM, CABINET_Z_FRONT),
+		Vector3(CABINET_HALF_WIDTH * 2.0, APRON_Y_TOP - CABINET_Y_BOTTOM, FRONT_PANEL_DEPTH)
+	)
+
+
 # --- 島(マルチステーション) ---
 #
 # 日本のメダルプッシャーは単体筐体ではなく、中央のタワーを 4 席または 6 席が
@@ -418,6 +467,9 @@ const TOWER_CROWN_Y_TOP := 17.0
 ## 発光帯は席の天板(GLASS_Y_TOP)より上に置く。下げると台に隠れる。
 const TOWER_BAND_Y_BOTTOM := 8.2
 const TOWER_BAND_Y_TOP := 10.8
+## 冠の上に載せる金のメダルの飾り(PropModels.TOWER_TOPPER)の高さ。350mm。
+## 天井の蛍光灯の下に収める。
+const TOWER_TOPPER_HEIGHT := 3.5
 
 
 ## 島の中心から席の原点までの距離。

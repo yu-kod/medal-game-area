@@ -124,6 +124,16 @@ func _build_tower() -> void:
 
 	_add_tower_signs(apothem * 1.22)
 
+	# 冠の上の金のメダル。数字は載せない(設計書 1 章)。
+	PropModels.place(
+		self,
+		"TowerTopper",
+		load(PropModels.TOWER_TOPPER),
+		PusherSpec.TOWER_TOPPER_HEIGHT,
+		Vector3(0.0, PusherSpec.TOWER_CROWN_Y_TOP, 0.0),
+		PropModels.TRIPO_FRONT_YAW
+	)
+
 
 ## 各席の正面に台名を掲げる。席の数だけ面があるので、面ごとに 1 枚ずつ。
 func _add_tower_signs(radius: float) -> void:

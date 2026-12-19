@@ -18,3 +18,4 @@
 *.ttf  binary
 *.zip  binary
 *.bin  binary
+*.glb  binary
