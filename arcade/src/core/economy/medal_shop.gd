@@ -26,15 +26,51 @@ const OPTIONS := [
 	{"yen": 5000, "medals": 1700},
 ]
 
+# --- 曜日限定ボーナス(設計書 §8 注意点) ---
+#
+# 預かりが潤沢だと購入画面に行かなくなり、段階レート表が死ぬ。
+# 特定の曜日だけ 1200 円の段を厚くして、足を運ぶ理由を作る。
+# プレイヤーは得したつもりで、実際は普段より多く現金を落とす。
+#
+# 厚くするのは 1200 円の段だけ。歪みの向き(1200 円の段が最も得)は変えない。
+# medal_shop_bonus_test.gd が見張る。
+
+## ボーナスの曜日。0 が日曜。実機でよく見る「水曜サービスデー」に合わせた。
+const BONUS_WEEKDAY := 3
+## ボーナスの日の 1200 円の段の枚数。設計書 §8 の例のまま。
+const BONUS_MEDALS := 350
+const BONUS_YEN := 1200
+
+
+## その曜日の段。ボーナスの曜日以外は OPTIONS そのもの。
+static func options_on(weekday: int) -> Array:
+	if weekday != BONUS_WEEKDAY:
+		return OPTIONS
+	var table := []
+	for option in OPTIONS:
+		if int(option["yen"]) == BONUS_YEN:
+			table.append({"yen": BONUS_YEN, "medals": BONUS_MEDALS})
+		else:
+			table.append(option)
+	return table
+
+
+## その時刻のその土地での曜日(0 が日曜)。時刻は外から渡す。
+static func weekday_of(now_unix: float, utc_offset_sec := 0) -> int:
+	return Time.get_datetime_dict_from_unix_time(int(now_unix) + utc_offset_sec)["weekday"]
+
 
 ## 1 段ぶん買う。買えなければ何も動かさずに false。
 ##
 ## 現金とメダルは**必ず両方**動くか、どちらも動かないかのどちらか。
 ## 片方だけ動く状態を作らない。
-static func purchase(wallet: PlayerWallet, option_index: int) -> bool:
-	if option_index < 0 or option_index >= OPTIONS.size():
+##
+## weekday を省くと普段の段で買う。
+static func purchase(wallet: PlayerWallet, option_index: int, weekday := -1) -> bool:
+	var table := options_on(weekday)
+	if option_index < 0 or option_index >= table.size():
 		return false
-	var option: Dictionary = OPTIONS[option_index]
+	var option: Dictionary = table[option_index]
 	if not wallet.spend_cash(option["yen"]):
 		return false
 	wallet.add_medals(option["medals"])
