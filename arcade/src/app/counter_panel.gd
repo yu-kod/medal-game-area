@@ -23,6 +23,7 @@ var wallet: PlayerWallet
 var storage: MedalStorage
 
 var _title: Label
+var _name: LineEdit
 var _cases: VBoxContainer
 var _deposit: Button
 var _withdraw: Button
@@ -37,8 +38,11 @@ static func create(target_wallet: PlayerWallet, target_storage: MedalStorage) ->
 	panel.wallet = target_wallet
 	panel.storage = target_storage
 	panel._build()
+	# 入力中の文字を消さないよう、名前欄に写すのは開いた最初と確定したときだけ。
+	panel._name.text = target_storage.case_name
 	target_wallet.medals_changed.connect(panel._refresh.unbind(1))
 	target_storage.stored_changed.connect(panel._refresh.unbind(1))
+	target_storage.case_name_changed.connect(panel._refresh.unbind(1))
 	panel._refresh()
 	return panel
 
@@ -49,6 +53,10 @@ func deposit_button() -> Button:
 
 func withdraw_button() -> Button:
 	return _withdraw
+
+
+func name_field() -> LineEdit:
+	return _name
 
 
 func title_text() -> String:
@@ -90,6 +98,14 @@ func _build() -> void:
 	_cases = VBoxContainer.new()
 	column.add_child(_cases)
 
+	# 札の名前(設計書 §8「所属感」)。Enter で確定する。
+	_name = LineEdit.new()
+	_name.placeholder_text = "札に書く名前"
+	_name.max_length = MedalStorage.NAME_MAX_LENGTH
+	_name.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_name.text_submitted.connect(_on_name_submitted)
+	column.add_child(_name)
+
 	_deposit = _button("手持ちを全部預ける")
 	_deposit.pressed.connect(func() -> void: storage.deposit_all(wallet))
 	column.add_child(_deposit)
@@ -124,6 +140,13 @@ func _refresh() -> void:
 
 	_deposit.disabled = wallet.medals() <= 0
 	_withdraw.disabled = storage.total() <= 0
+
+
+func _on_name_submitted(text: String) -> void:
+	storage.set_case_name(text)
+	_name.text = storage.case_name
+	# 入力を抜ける。フォーカスが残ると、台を操作するキーが名前欄に吸われる。
+	_name.release_focus()
 
 
 func _line(text: String) -> Label:

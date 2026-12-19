@@ -65,6 +65,7 @@ func _ready() -> void:
 	wallet.add_medals(int(options.get("credit", DEFAULT_CREDIT)))
 	wallet.cash_changed.connect(_on_cash_changed)
 	storage.stored_changed.connect(_on_stored_changed)
+	storage.case_name_changed.connect(_save.unbind(1))
 	# 今日のシフト。再起動しても上限は戻らない。
 	work_shift = WorkShift.from_state(save_state)
 	# XP の段を、働く額と台のレートに同時に効かせる(設計書 §7.3)。

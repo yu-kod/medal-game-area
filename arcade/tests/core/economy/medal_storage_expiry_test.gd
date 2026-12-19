@@ -102,3 +102,16 @@ func test_storage_survives_a_round_trip_through_the_state() -> void:
 
 	assert_int(restored.total()).is_equal(1234)
 	assert_str(restored.case_name).is_equal("ゆう")
+
+
+func test_renaming_signals_only_a_real_change() -> void:
+	# 保存の合図。同じ名前(空白の違いだけを含む)では出さない。
+	var storage := MedalStorage.new()
+	var seen: Array[String] = []
+	storage.case_name_changed.connect(func(name: String) -> void: seen.append(name))
+
+	storage.set_case_name("ゆう")
+	storage.set_case_name(" ゆう ")
+	storage.set_case_name("ゆう2")
+
+	assert_array(seen).is_equal(["ゆう", "ゆう2"])

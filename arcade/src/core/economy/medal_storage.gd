@@ -15,6 +15,8 @@ extends RefCounted
 ## 対策の曜日限定ボーナスは購入画面(MedalShop)の側で入れる。
 
 signal stored_changed(total: int)
+## 札の名前が変わった。保存の合図。
+signal case_name_changed(case_name: String)
 
 ## 1 ケースに入る枚数。超えたら 2 ケース目(§8)。
 ##
@@ -107,7 +109,11 @@ func expire_if_due(days_since_visit: int) -> int:
 
 
 func set_case_name(text: String) -> void:
-	case_name = text.strip_edges().left(NAME_MAX_LENGTH)
+	var next := text.strip_edges().left(NAME_MAX_LENGTH)
+	if next == case_name:
+		return
+	case_name = next
+	case_name_changed.emit(case_name)
 
 
 func _set_total(value: int) -> void:
