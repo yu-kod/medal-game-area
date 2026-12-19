@@ -36,7 +36,10 @@ static func save(state: PlayerState, path := PATH) -> bool:
 ## 読み込む。無い・壊れている・形が違う場合はすべて初期状態。
 static func load_state(path := PATH) -> PlayerState:
 	if not FileAccess.file_exists(path):
-		return PlayerState.new()
+		# 元を消したあと、改名する前に落ちた。一時ファイルは書き切ってあるので、そこから戻す。
+		path += TEMP_SUFFIX
+		if not FileAccess.file_exists(path):
+			return PlayerState.new()
 
 	var file := FileAccess.open(path, FileAccess.READ)
 	if file == null:
