@@ -104,3 +104,16 @@ func test_a_readable_file_survives_a_bad_one() -> void:
 	state.cash = 50
 	assert_bool(SaveStore.save(state, TEST_PATH)).is_true()
 	assert_int(SaveStore.load_state(TEST_PATH).cash).is_equal(50)
+
+
+func test_a_save_cut_between_remove_and_rename_comes_back() -> void:
+	# 元のセーブを消したあと、一時ファイルを改名する前に落ちた形。
+	# 一時ファイルは書き切ってあるので、そこから戻せる。
+	var state := PlayerState.new()
+	state.stored_medals = 3200
+	SaveStore.save(state, TEST_PATH)
+	DirAccess.rename_absolute(
+		ProjectSettings.globalize_path(TEST_PATH),
+		ProjectSettings.globalize_path(TEST_PATH + SaveStore.TEMP_SUFFIX)
+	)
+	assert_int(SaveStore.load_state(TEST_PATH).stored_medals).is_equal(3200)
