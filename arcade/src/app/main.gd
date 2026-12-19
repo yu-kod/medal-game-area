@@ -5,7 +5,7 @@ extends Node3D
 ## 台を増やすときはここに並べる。ArcadeRoom.bay_origin(index) が設置位置を返す。
 ##
 ## 起動オプション(`--` の後ろに付ける):
-##   --credit=N        手持ちメダルの初期値
+##   --credit=N        手持ちメダルの初期値(検証用。無ければ初回だけ 10 枚、以降は 0 枚)
 ##   --stations=4|6    島の席数
 ##   --demo            自動投入を回す(放置して挙動を見るとき)
 ##   --debug           検証用の計器を出す
@@ -13,8 +13,6 @@ extends Node3D
 ##   --shot-at=2,10,30 撮影する経過秒
 ##   --seconds=N       N 秒で自動終了
 
-## 既定は手で遊ぶ状態。自動投入も計器も、見たいときに --demo / --debug で足す。
-const DEFAULT_CREDIT := 900
 ## XP は投入ごとに増えるので、毎回は書かない。この枚数ごとに書き出す。
 ## 落ちたときに失うのは最大でこのぶんだけ。終了時と段が上がったときにも書く。
 const XP_SAVE_EVERY := 50
@@ -42,6 +40,8 @@ func _ready() -> void:
 	# 前回の続きを読む。壊れていても無くても初期状態で始まるだけで、起動は止まらない。
 	save_state = SaveStore.load_state()
 	var now_unix := int(Time.get_unix_time_from_system())
+	# 手持ちは来店を記録する前に決める。記録した後だと初回が判定できない。
+	var starting_medals := StartingHand.medals_for(save_state, options)
 	# 預かりの失効は「前回の来店から」で見る。来店を記録する前に判定しないと、
 	# 経過日数が常に 0 になって何年空けても失効しない。
 	storage = MedalStorage.from_state(save_state)
@@ -61,8 +61,8 @@ func _ready() -> void:
 	# 現金はセッションを跨いで残る。
 	wallet.add_cash(save_state.cash)
 	# 手持ちメダルは残らない。設計書 §12 の PlayerState に項目が無く、
-	# §8 のとおり跨いで残る資産は預かりメダルだけ。毎回 --credit から始める。
-	wallet.add_medals(int(options.get("credit", DEFAULT_CREDIT)))
+	# §8 のとおり跨いで残る資産は預かりメダルだけ。初回だけ少し配る(StartingHand)。
+	wallet.add_medals(starting_medals)
 	wallet.cash_changed.connect(_on_cash_changed)
 	storage.stored_changed.connect(_on_stored_changed)
 	storage.case_name_changed.connect(_save.unbind(1))
