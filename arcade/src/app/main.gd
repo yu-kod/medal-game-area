@@ -22,6 +22,7 @@ var wallet: PlayerWallet
 var camera: Camera3D
 var save_state: PlayerState
 var work_shift: WorkShift
+var storage: MedalStorage
 
 
 func _ready() -> void:
@@ -34,7 +35,20 @@ func _ready() -> void:
 
 	# 前回の続きを読む。壊れていても無くても初期状態で始まるだけで、起動は止まらない。
 	save_state = SaveStore.load_state()
-	save_state.stamp_visit(int(Time.get_unix_time_from_system()))
+	var now_unix := int(Time.get_unix_time_from_system())
+	# 預かりの失効は「前回の来店から」で見る。来店を記録する前に判定しないと、
+	# 経過日数が常に 0 になって何年空けても失効しない。
+	storage = MedalStorage.from_state(save_state)
+	var expired := storage.expire_if_due(save_state.days_since_visit(now_unix))
+	if expired > 0:
+		print(
+			(
+				"[storage] 前回の来店から %d 日。預かり %d 枚が失効した"
+				% [save_state.days_since_visit(now_unix), expired]
+			)
+		)
+	storage.write_to(save_state)
+	save_state.stamp_visit(now_unix)
 	SaveStore.save(save_state)
 
 	wallet = PlayerWallet.new()
@@ -44,6 +58,7 @@ func _ready() -> void:
 	# §8 のとおり跨いで残る資産は預かりメダルだけ。毎回 --credit から始める。
 	wallet.add_medals(int(options.get("credit", DEFAULT_CREDIT)))
 	wallet.cash_changed.connect(_on_cash_changed)
+	storage.stored_changed.connect(_on_stored_changed)
 	# 今日のシフト。再起動しても上限は戻らない。
 	work_shift = WorkShift.from_state(save_state)
 
@@ -77,9 +92,12 @@ func _ready() -> void:
 	if options.has("debug"):
 		var hud := DevHud.create(island.player_station())
 		hud.work_shift = work_shift
+		hud.storage = storage
 		add_child(hud)
 		# 本番の「働く」画面ができるまでの検証用。W キーで 1 回働く。
 		add_child(WorkControls.create(wallet, work_shift))
+		# 受付カウンターができるまでの検証用。D で全部預け、R で 1 ケース引き出す。
+		add_child(CounterControls.create(wallet, storage))
 
 	if options.has("shots"):
 		add_child(
@@ -100,6 +118,12 @@ func _ready() -> void:
 func _on_cash_changed(cash: int) -> void:
 	save_state.cash = cash
 	work_shift.write_to(save_state)
+	SaveStore.save(save_state)
+
+
+## 預かりが動いたら書き出す。手持ちは保存しないので、預けた時点で残すしかない。
+func _on_stored_changed(_total: int) -> void:
+	storage.write_to(save_state)
 	SaveStore.save(save_state)
 
 

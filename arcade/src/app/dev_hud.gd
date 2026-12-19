@@ -11,6 +11,8 @@ const TEXT_ORIGIN := Vector2(24.0, 52.0)
 var machine: PusherStation
 ## 今日のシフト。main.gd が渡す。無ければ現金の行を出さない。
 var work_shift: WorkShift
+## 預かりメダル。main.gd が渡す。無ければ預かりの行を出さない。
+var storage: MedalStorage
 
 var _label: Label
 var _elapsed := 0.0
@@ -80,4 +82,8 @@ func _process(delta: float) -> void:
 					Time.get_unix_time_from_system(), WorkControls.local_utc_offset_sec()
 				),
 			]
+		)
+	if storage != null:
+		_label.text += (
+			"\n預かり %d 枚(%d ケース)  [D] 全部預ける  [R] 1 ケース引き出す" % [storage.total(), storage.case_count()]
 		)
