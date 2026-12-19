@@ -73,3 +73,29 @@ func test_wallet_has_no_way_back_to_cash() -> void:
 			. override_failure_message("逆両替にあたる %s() が生えている。設計書 6.1 で禁止されている" % forbidden)
 			. is_false()
 		)
+
+
+# --- 預かりへ渡す(#6) ---
+
+
+func test_take_medals_removes_exactly_the_count() -> void:
+	var wallet := PlayerWallet.new()
+	wallet.add_medals(10)
+	assert_bool(wallet.take_medals(4)).is_true()
+	assert_int(wallet.medals()).is_equal(6)
+
+
+func test_take_medals_is_all_or_nothing() -> void:
+	var wallet := PlayerWallet.new()
+	wallet.add_medals(3)
+	assert_bool(wallet.take_medals(4)).is_false()
+	assert_bool(wallet.take_medals(0)).is_false()
+	assert_int(wallet.medals()).is_equal(3)
+
+
+func test_take_medals_never_touches_cash() -> void:
+	var wallet := PlayerWallet.new()
+	wallet.add_medals(10)
+	wallet.add_cash(100)
+	wallet.take_medals(10)
+	assert_int(wallet.cash()).is_equal(100)

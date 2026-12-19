@@ -8,7 +8,7 @@ extends RefCounted
 ## 現金とメダルを同じ器で持っているが、値が動く向きは**現金 → メダルの一方通行だけ**。
 ## 現金を減らす口は spend_cash() しかなく、メダルを現金に変える口は存在しない。
 ## player_wallet_test.gd の test_wallet_has_no_way_back_to_cash が見張っている。
-## XP・預かりメダルはまだ無い。
+## 預かりメダル(MedalStorage)とのやりとりはメダルの出し入れだけで、現金は動かない。
 
 signal medals_changed(medals: int)
 signal cash_changed(cash: int)
@@ -36,6 +36,17 @@ func add_medals(count: int) -> void:
 		return
 	_medals += count
 	medals_changed.emit(_medals)
+
+
+## 預かりへ渡すぶんを手持ちから外す。足りなければ何も動かさず false。
+##
+## メダルが行く先は預かりだけで、現金には換えない(設計書 6.1)。
+func take_medals(count: int) -> bool:
+	if count <= 0 or count > _medals:
+		return false
+	_medals -= count
+	medals_changed.emit(_medals)
+	return true
 
 
 func cash() -> int:
