@@ -98,12 +98,17 @@ func _ready() -> void:
 	add_child(camera)
 
 	add_child(MachineControls.create(island))
-	# メダル貸機。B で前に立つ / 離れる。店内移動(Phase 3)が入るまではキーで代用する。
-	add_child(MedalShopPanel.create(wallet))
-	# 働く画面。J で開く / 閉じる。店内移動(Phase 3)が入るまではキーで代用する。
-	add_child(WorkPanel.create(wallet, work_shift))
-	# 受付カウンター。C で開く / 閉じる。手持ちは残らないので、帰る前に預けに来る場所。
-	add_child(CounterPanel.create(wallet, storage))
+	# 店の機械の前に立つ画面。店内移動(Phase 3)が入るまではキーで代用する。
+	# B: メダル貸機 / J: 働く / C: 受付カウンター(預かり)。Esc で閉じる。
+	# 店ではどれか 1 台の前にしか立てないので、同時に 1 つだけ開く。
+	var kiosks: Array[KioskPanel] = [
+		MedalShopPanel.create(wallet),
+		WorkPanel.create(wallet, work_shift),
+		CounterPanel.create(wallet, storage),
+	]
+	for kiosk in kiosks:
+		add_child(kiosk)
+	KioskPanel.make_exclusive(kiosks)
 	_hide_until_warm()
 
 	# 台と部屋が揃ってから焼く。メダルの金属感はこの映り込みで決まる。
