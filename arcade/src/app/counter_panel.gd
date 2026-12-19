@@ -1,5 +1,5 @@
 class_name CounterPanel
-extends CanvasLayer
+extends KioskPanel
 
 ## 受付カウンター(#42)。預かりメダル(MedalStorage)の出し入れ。
 ##
@@ -33,7 +33,7 @@ var _withdraw: Button
 static func create(target_wallet: PlayerWallet, target_storage: MedalStorage) -> CounterPanel:
 	var panel := CounterPanel.new()
 	panel.name = "CounterPanel"
-	panel.layer = 10
+	panel.layer = LAYER
 	panel.visible = false
 	panel.wallet = target_wallet
 	panel.storage = target_storage
@@ -69,13 +69,6 @@ func case_lines() -> Array[String]:
 	for child in _cases.get_children():
 		lines.append((child as Label).text)
 	return lines
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed and not event.echo):
-		return
-	if event.keycode == TOGGLE_KEY:
-		visible = not visible
 
 
 func _build() -> void:
@@ -154,3 +147,7 @@ func _line(text: String) -> Label:
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return label
+
+
+func _toggle_key() -> Key:
+	return TOGGLE_KEY

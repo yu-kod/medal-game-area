@@ -1,5 +1,5 @@
 class_name WorkPanel
-extends CanvasLayer
+extends KioskPanel
 
 ## 働く画面(#5)。現金を稼ぐ唯一の手段(設計書 §6.3)。
 ##
@@ -34,7 +34,7 @@ var _status: Label
 static func create(target_wallet: PlayerWallet, target_shift: WorkShift) -> WorkPanel:
 	var panel := WorkPanel.new()
 	panel.name = "WorkPanel"
-	panel.layer = 10
+	panel.layer = LAYER
 	panel.visible = false
 	panel.wallet = target_wallet
 	panel.shift = target_shift
@@ -66,13 +66,6 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if visible:
 		refresh()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed and not event.echo):
-		return
-	if event.keycode == TOGGLE_KEY:
-		visible = not visible
 
 
 func _build() -> void:
@@ -109,3 +102,7 @@ func _build() -> void:
 func _on_task_pressed() -> void:
 	shift.work(wallet, clock.call(), WorkControls.local_utc_offset_sec(), steady_clock.call())
 	refresh()
+
+
+func _toggle_key() -> Key:
+	return TOGGLE_KEY

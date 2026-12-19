@@ -1,5 +1,5 @@
 class_name MedalShopPanel
-extends CanvasLayer
+extends KioskPanel
 
 ## メダル貸機(#4)。現金でメダルを買う画面。
 ##
@@ -33,7 +33,7 @@ var _sign: Label
 static func create(target_wallet: PlayerWallet) -> MedalShopPanel:
 	var panel := MedalShopPanel.new()
 	panel.name = "MedalShopPanel"
-	panel.layer = 10
+	panel.layer = LAYER
 	panel.visible = false
 	panel.wallet = target_wallet
 	panel._build()
@@ -60,15 +60,6 @@ func refresh() -> void:
 		_buttons[index].disabled = not index in affordable
 	_cash_label.text = "所持金 %d円" % wallet.cash()
 	_sign.visible = _weekday() == MedalShop.BONUS_WEEKDAY
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if not (event is InputEventKey and event.pressed and not event.echo):
-		return
-	if event.keycode == TOGGLE_KEY:
-		visible = not visible
-		if visible:
-			refresh()
 
 
 func _build() -> void:
@@ -116,3 +107,12 @@ func _buy(index: int) -> void:
 
 func _weekday() -> int:
 	return MedalShop.weekday_of(clock.call(), WorkControls.local_utc_offset_sec())
+
+
+func _toggle_key() -> Key:
+	return TOGGLE_KEY
+
+
+## 開いたときに読み直す。曜日が変わっているかもしれない。
+func _on_opened() -> void:
+	refresh()
