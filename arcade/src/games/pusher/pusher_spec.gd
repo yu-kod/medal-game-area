@@ -447,6 +447,29 @@ static func front_panel_box() -> AABB:
 	)
 
 
+# --- ガラス左右のパネル ---
+#
+# ガラスの左右を塞ぐ箱(PusherShell の FrontPanelL/R)の手前に被せる、見た目だけのパネル。
+# 席に座って真っ先に目に入る面。モデルは PropModels.GLASS_SIDE_PANEL。
+
+## ガラスと縦框が占める半幅。これより外側が FrontPanelL/R。
+const GLASS_OPENING_HALF_WIDTH := LOWER_HALF_WIDTH + 0.2
+## パネルの厚み。
+const GLASS_SIDE_PANEL_DEPTH := 0.12
+## FrontPanelL/R の手前の面。箱は GLASS_Z を中心に厚み 0.14(PusherShell.PANEL_THICKNESS)。
+const GLASS_SIDE_PANEL_Z := GLASS_Z + 0.07
+
+
+## パネルが収まる箱。side は -1 が左、+1 が右。
+static func glass_side_panel_box(side: float) -> AABB:
+	var width := CABINET_HALF_WIDTH - GLASS_OPENING_HALF_WIDTH
+	var x_left := GLASS_OPENING_HALF_WIDTH if side > 0.0 else -CABINET_HALF_WIDTH
+	return AABB(
+		Vector3(x_left, GLASS_Y_BOTTOM, GLASS_SIDE_PANEL_Z),
+		Vector3(width, GLASS_Y_TOP - GLASS_Y_BOTTOM, GLASS_SIDE_PANEL_DEPTH)
+	)
+
+
 # --- 島(マルチステーション) ---
 #
 # 日本のメダルプッシャーは単体筐体ではなく、中央のタワーを 4 席または 6 席が

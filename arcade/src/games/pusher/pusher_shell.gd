@@ -18,6 +18,7 @@ static func build(parent: Node3D, simulated := true) -> void:
 	_build_glass(parent)
 	_build_housing(parent)
 	_build_front_panel(parent)
+	_build_glass_side_panels(parent)
 	_build_house_lights(parent, simulated)
 
 
@@ -113,6 +114,21 @@ static func _build_front_panel(parent: Node3D) -> void:
 	)
 
 
+## ガラスの左右の箱に被せる見た目だけのパネル。席から真っ先に目に入る面。
+## モデルは電球の列が片側の縁に寄っている。左は鏡像にして、どちらもガラス側に電球が来るようにする。
+static func _build_glass_side_panels(parent: Node3D) -> void:
+	var scene := load(PropModels.GLASS_SIDE_PANEL) as PackedScene
+	for side in [-1.0, 1.0]:
+		PropModels.fit(
+			parent,
+			"GlassSidePanel%s" % ("L" if side < 0.0 else "R"),
+			scene,
+			PusherSpec.glass_side_panel_box(side),
+			PropModels.TRIPO_FRONT_YAW,
+			side < 0.0
+		)
+
+
 ## 前面ガラス。フィールドとプレイヤーのあいだ。
 ## メダルが台の外へ飛び出すのを止める実体でもあるので、当たり判定を持たせる。
 static func _build_glass(parent: Node3D) -> void:
@@ -206,7 +222,7 @@ static func _build_housing(parent: Node3D) -> void:
 
 	# ガラスの左右を埋める前面パネル。フィールド幅(400mm)より筐体(700mm)が広いので、
 	# ここを塞がないと台の中が横から素通しになる。
-	var glass_edge := PusherSpec.LOWER_HALF_WIDTH + 0.2
+	var glass_edge := PusherSpec.GLASS_OPENING_HALF_WIDTH
 	var front_width := PusherSpec.CABINET_HALF_WIDTH - glass_edge
 	for side in [-1.0, 1.0]:
 		PropBuilder.static_box(
