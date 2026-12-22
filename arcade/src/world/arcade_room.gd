@@ -75,6 +75,10 @@ const RACE_SIZE := Vector3(16.0, 16.0, 4.0)
 ## 店の入口側の壁際、通路の正面。台の席は背中側にあたる。
 const RACE_CENTER := Vector3(0.0, FLOOR_Y + 8.0, Z_FRONT - 2.0)
 
+const CARPET := "res://assets/textures/room/carpet.jpg"
+## 柄の 1 枚の大きさ。1.6m 角。
+const CARPET_REPEAT := 16.0
+
 var _rng := RandomNumberGenerator.new()
 
 
@@ -171,8 +175,13 @@ func _build_shell() -> void:
 	var center_z := (Z_FRONT + Z_BACK) * 0.5
 
 	var carpet := StandardMaterial3D.new()
-	carpet.albedo_color = Color(0.055, 0.045, 0.075)
-	carpet.roughness = 0.92
+	# 柄物のカーペット。無地の黒だと床が見えず、台が宙に浮く。
+	carpet.albedo_texture = load(CARPET) as Texture2D
+	carpet.albedo_color = Color(0.55, 0.55, 0.55)
+	carpet.uv1_triplanar = true
+	carpet.uv1_world_triplanar = true
+	carpet.uv1_scale = Vector3.ONE / CARPET_REPEAT
+	carpet.roughness = 0.95
 	PropBuilder.static_box(
 		self,
 		"Floor",
@@ -183,7 +192,7 @@ func _build_shell() -> void:
 	)
 
 	var ceiling := StandardMaterial3D.new()
-	ceiling.albedo_color = Color(0.05, 0.05, 0.06)
+	ceiling.albedo_color = Color(0.12, 0.12, 0.15)
 	ceiling.roughness = 0.85
 	PropBuilder.decor_box(
 		self,
@@ -194,7 +203,7 @@ func _build_shell() -> void:
 	)
 
 	var wall := StandardMaterial3D.new()
-	wall.albedo_color = Color(0.045, 0.05, 0.065)
+	wall.albedo_color = Color(0.16, 0.11, 0.24)
 	wall.roughness = 0.9
 	for side in [-1.0, 1.0]:
 		PropBuilder.decor_box(
@@ -233,7 +242,7 @@ func _build_ceiling_lights() -> void:
 		lamp.light_color = Color(0.70, 0.80, 1.0)
 		# 天井は床から 30 単位以上あるので、台に届かせるにはこの強さが要る。
 		# 弱いと筐体の外装が真っ黒になって、島の形が読めなくなる。
-		lamp.light_energy = 9.0
+		lamp.light_energy = 16.0
 		lamp.omni_range = 46.0
 		lamp.shadow_enabled = false
 		add_child(lamp)
