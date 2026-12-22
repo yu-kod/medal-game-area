@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://jx67sxpsoeok"
-path="res://.godot/imported/pusher_front_panel.glb-d6019d71a2b65f9420b4382392c0f299.scn"
+uid="uid://bef1e3vihbax3"
+path="res://.godot/imported/golden_dragon.glb-811c7aac0fbbe09a8689511b301293a1.scn"
 
 [deps]
 
-source_file="res://assets/models/pusher_front_panel.glb"
-dest_files=["res://.godot/imported/pusher_front_panel.glb-d6019d71a2b65f9420b4382392c0f299.scn"]
+source_file="res://assets/models/golden_dragon.glb"
+dest_files=["res://.godot/imported/golden_dragon.glb-811c7aac0fbbe09a8689511b301293a1.scn"]
 
 [params]
 

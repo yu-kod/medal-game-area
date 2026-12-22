@@ -10,10 +10,90 @@ extends RefCounted
 ## 生成のたびに新しい Material を作るとドローコールが分かれる。名前で使い回す。
 static var _cache := {}
 
+const LED_CHASE_CODE := """
+shader_type spatial;
+render_mode unshaded, shadows_disabled;
+varying flat float phase;
+void vertex() {
+	phase = float(INSTANCE_ID) * 0.45;
+}
+void fragment() {
+	float wave = pow(0.5 + 0.5 * sin(phase - TIME * 5.0), 3.0);
+	vec3 rest = vec3(1.0, 0.55, 0.16) * 1.1;
+	vec3 peak = vec3(1.0, 0.93, 0.78) * 3.6;
+	ALBEDO = mix(rest, peak, wave);
+}
+"""
+
 
 ## 筐体の外装。艶のある濃紺の樹脂。
 static func cabinet_body() -> StandardMaterial3D:
 	return _opaque(&"cabinet_body", Color(0.07, 0.08, 0.12), 0.38, 0.0)
+
+
+## 筐体の外装。艶のある白い樹脂。実機の新しい台は白と金が多く、暗い店内でも形が読める。
+static func pearl() -> StandardMaterial3D:
+	var material := _opaque(&"pearl", Color(0.80, 0.78, 0.76), 0.28, 0.0)
+	material.clearcoat_enabled = true
+	material.clearcoat = 0.8
+	material.clearcoat_roughness = 0.08
+	return material
+
+
+## 金の縁取り。めっきした樹脂。
+static func gold() -> StandardMaterial3D:
+	return _opaque(&"gold", Color(1.0, 0.70, 0.27), 0.24, 1.0)
+
+
+## 投入口や蹴込みの金物。
+static func chrome() -> StandardMaterial3D:
+	return _opaque(&"chrome", Color(0.86, 0.88, 0.92), 0.14, 1.0)
+
+
+## 画面のまわりの地。印刷パネルの紫の濃いところと揃える。
+static func backdrop() -> StandardMaterial3D:
+	return _opaque(&"backdrop", Color(0.13, 0.03, 0.22), 0.30, 0.2)
+
+
+## 台内の天井の内照パネル。鏡面の内壁とメダルに映り込む白い面で、これが無いと金物が黒く沈む。
+static func ceiling_panel() -> StandardMaterial3D:
+	return _emissive(&"ceiling_panel", Color(1.0, 0.95, 0.86), 2.4)
+
+
+## 操作台の丸いボタン。内側から光る。
+static func button_lens() -> StandardMaterial3D:
+	return _emissive(&"button_lens", Color(1.0, 0.16, 0.10), 1.3)
+
+
+## 印刷パネル。glow は内照の強さで、0 なら光を受けるだけの印刷。
+static func art(path: String, glow: float) -> StandardMaterial3D:
+	var key := StringName("%s@%s" % [path, glow])
+	if _cache.has(key):
+		return _cache[key]
+	var texture := load(path) as Texture2D
+	var material := StandardMaterial3D.new()
+	material.albedo_texture = texture
+	material.roughness = 0.25
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	if glow > 0.0:
+		material.emission_enabled = true
+		material.emission_texture = texture
+		material.emission_energy_multiplier = glow
+	_cache[key] = material
+	return material
+
+
+## 流れる LED。粒の番号ごとに位相をずらし、光の山が列を走る。
+static func led_chase() -> ShaderMaterial:
+	var key := &"led_chase"
+	if _cache.has(key):
+		return _cache[key]
+	var shader := Shader.new()
+	shader.code = LED_CHASE_CODE
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	_cache[key] = material
+	return material
 
 
 ## 筐体の縁・フレーム。梨地のガンメタ。
@@ -72,18 +152,6 @@ static func marquee_glow() -> StandardMaterial3D:
 ## 台の縁を走るラインライト。
 static func accent_glow() -> StandardMaterial3D:
 	return _emissive(&"accent_glow", Color(0.28, 0.72, 1.00), 2.2)
-
-
-## 側壁の上に並ぶ LED の粒。
-static func led_white() -> StandardMaterial3D:
-	return _emissive(&"led_white", Color(1.0, 0.96, 0.88), 3.0)
-
-
-## クレジット表示が載るヘッダー帯。実機はここが背面から光っている。
-## ただの暗い板にすると、プレイ中の画面の上端がまるごと黒く沈む。
-static func header_panel() -> StandardMaterial3D:
-	# 7 セグより明るくしないこと。板が勝つと消灯セグメントまで光って数字が読めなくなる。
-	return _emissive(&"header_panel", Color(0.26, 0.32, 0.48), 0.20)
 
 
 ## モニターの額縁。艶のある黒樹脂。

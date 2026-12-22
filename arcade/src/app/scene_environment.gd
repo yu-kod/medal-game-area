@@ -55,13 +55,17 @@ static func build(parent: Node3D) -> void:
 
 ## 台のまわりの映り込みを焼く。metallic の高いメダルはこれが無いと黒い円盤になる。
 ## 台と部屋を組み終わってから呼ぶこと。
-static func add_reflection_probe(parent: Node3D, center: Vector3, size: Vector3) -> void:
+## eye は写す位置(center からのずれ)。物の中に置くと真っ暗な中身が映り込む。
+static func add_reflection_probe(
+	parent: Node3D, center: Vector3, size: Vector3, eye := Vector3.ZERO
+) -> void:
 	var probe := ReflectionProbe.new()
 	probe.name = "MachineReflection"
 	probe.position = center
 	probe.size = size
-	probe.origin_offset = Vector3.ZERO
-	probe.max_distance = 24.0
+	probe.origin_offset = eye
+	# 台の外までは写さない。通路の向かいの大きな画面の色が、金物ぜんぶに移ってしまう。
+	probe.max_distance = 16.0
 	probe.intensity = 1.0
 	# 台も部屋も動かないので 1 度焼けば足りる。
 	probe.update_mode = ReflectionProbe.UPDATE_ONCE
