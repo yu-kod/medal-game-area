@@ -335,26 +335,15 @@ static func _add_backboard(parent: Node3D) -> void:
 	)
 
 
-## 側壁の上端の LED。粒の数だけノードを作ると島で数百になるので MultiMesh 1 つにまとめる。
+## 側壁の上端の LED。
 static func _add_wall_leds(parent: Node3D) -> void:
-	var bead := SphereMesh.new()
-	bead.radius = PusherSpec.WALL_LED_RADIUS
-	bead.height = PusherSpec.WALL_LED_RADIUS * 2.0
-	bead.radial_segments = 8
-	bead.rings = 4
-	bead.material = SurfacePalette.led_white()
-	var positions := PusherSpec.wall_led_positions()
-	var multi := MultiMesh.new()
-	multi.transform_format = MultiMesh.TRANSFORM_3D
-	multi.mesh = bead
-	multi.instance_count = positions.size()
-	for i in positions.size():
-		multi.set_instance_transform(i, Transform3D(Basis(), positions[i]))
-	var leds := MultiMeshInstance3D.new()
-	leds.name = "WallLeds"
-	leds.multimesh = multi
-	leds.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(leds)
+	PropBuilder.beads(
+		parent,
+		"WallLeds",
+		PusherSpec.wall_led_positions(),
+		PusherSpec.WALL_LED_RADIUS,
+		SurfacePalette.led_chase()
+	)
 
 
 ## 払い出し口。デッキ前面をダクトが貫いている。

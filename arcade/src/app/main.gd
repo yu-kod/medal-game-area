@@ -160,11 +160,6 @@ func _ready() -> void:
 	_build_store_walk()
 	_hide_until_warm()
 
-	# 台と部屋が揃ってから焼く。メダルの金属感はこの映り込みで決まる。
-	SceneEnvironment.add_reflection_probe(
-		self, ArcadeRoom.bay_origin(0) + Vector3(0.0, -1.0, 0.0), Vector3(18.0, 26.0, 22.0)
-	)
-
 	if options.has("debug"):
 		_hud = DevHud.create(island.player_station())
 		_hud.work_shift = work_shift
@@ -271,7 +266,6 @@ func _on_arrived(spot: int) -> void:
 
 ## 新しい席に、投入の XP・計器・視点をつなぎ直す(#60)。
 ## 盤面ができるまでは起動時と同じ幕で隠す。
-## shortcut: 映り込み(ReflectionProbe)は最初の席の周りにしかない。席ごとの見え方がずれたら席ごとに置く。
 func _on_seat_changed(station: PusherStation) -> void:
 	station.medal_inserted.connect(_on_medal_inserted)
 	if _hud != null:

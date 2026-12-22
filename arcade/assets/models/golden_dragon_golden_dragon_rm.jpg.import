@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ual136hsu58k"
-path="res://.godot/imported/backboard_crest_model_normal.jpg-54ccfdb26d604da12cc375def6a2e38e.ctex"
+uid="uid://4rt7cjibetmu"
+path="res://.godot/imported/golden_dragon_golden_dragon_rm.jpg-a65d9ba9d92cb1dfa1c36c301f256e9d.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "5b1b2be5423fba6fae47d8e5289586d9"
+"md5": "97c2624064c807c00eab2b459502d396"
 }
 
 [deps]
 
-source_file="res://assets/models/backboard_crest_model_normal.jpg"
-dest_files=["res://.godot/imported/backboard_crest_model_normal.jpg-54ccfdb26d604da12cc375def6a2e38e.ctex"]
+source_file="res://assets/models/golden_dragon_golden_dragon_rm.jpg"
+dest_files=["res://.godot/imported/golden_dragon_golden_dragon_rm.jpg-a65d9ba9d92cb1dfa1c36c301f256e9d.ctex"]
 
 [params]
 

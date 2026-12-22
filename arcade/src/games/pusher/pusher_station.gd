@@ -152,6 +152,11 @@ func _ready() -> void:
 
 	PusherField.build(self, simulated)
 	PusherShell.build(self, simulated)
+	PusherDress.build(self)
+	# メダルとステンレスの金属感はこの映り込みで決まる。席ごとに、ガラスの箱の中から写す。
+	SceneEnvironment.add_reflection_probe(
+		self, PusherSpec.PROBE_CENTER, PusherSpec.PROBE_SIZE, PusherSpec.PROBE_EYE
+	)
 	# 席の前の丸椅子。見た目だけで当たり判定は持たない。
 	PropModels.place(
 		self,

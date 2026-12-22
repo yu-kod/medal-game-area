@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://6fivkvyhmfhl"
-path="res://.godot/imported/pusher_front_panel_model_normal.jpg-3f0a4e39e46c60b1409c643b723409f6.ctex"
+uid="uid://dtw2mdii5cue6"
+path="res://.godot/imported/apron.jpg-5a747ac35719bfe8e6202e6021a2210c.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "3fd8a7fa5f0317cd4e8d7702d0174f43"
 }
 
 [deps]
 
-source_file="res://assets/models/pusher_front_panel_model_normal.jpg"
-dest_files=["res://.godot/imported/pusher_front_panel_model_normal.jpg-3f0a4e39e46c60b1409c643b723409f6.ctex"]
+source_file="res://assets/textures/cabinet/apron.jpg"
+dest_files=["res://.godot/imported/apron.jpg-5a747ac35719bfe8e6202e6021a2210c.ctex"]
 
 [params]
 
@@ -26,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

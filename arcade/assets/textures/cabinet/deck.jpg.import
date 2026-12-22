@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dqovlo2xd55k"
-path="res://.godot/imported/pusher_front_panel_model_basecolor.jpg-a500dbd490f372ca7830acddbe7ad36a.ctex"
+uid="uid://b6mix58tunuqb"
+path="res://.godot/imported/deck.jpg-36575e255ddcd76f327755085c3330bc.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "22c306c410bc39ac00e3a8f16d795af1"
 }
 
 [deps]
 
-source_file="res://assets/models/pusher_front_panel_model_basecolor.jpg"
-dest_files=["res://.godot/imported/pusher_front_panel_model_basecolor.jpg-a500dbd490f372ca7830acddbe7ad36a.ctex"]
+source_file="res://assets/textures/cabinet/deck.jpg"
+dest_files=["res://.godot/imported/deck.jpg-36575e255ddcd76f327755085c3330bc.ctex"]
 
 [params]
 
@@ -26,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

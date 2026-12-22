@@ -170,7 +170,7 @@ func _build_channel(parent: Node3D, segment: Dictionary, label: String) -> void:
 				+ up * (PusherSpec.RAIL_WALL_HEIGHT * 0.5 - 0.03)
 				+ Vector3(0.0, 0.0, wall_side * wall_offset)
 			),
-			SurfacePalette.cabinet_frame(),
+			SurfacePalette.chrome(),
 			ContactMaterials.steel()
 		)
 		wall.rotation = Vector3(0.0, 0.0, tilt)
@@ -186,7 +186,7 @@ func _build_channel(parent: Node3D, segment: Dictionary, label: String) -> void:
 			PusherSpec.RAIL_CHANNEL_WIDTH + PusherSpec.RAIL_WALL_THICKNESS * 2.0
 		),
 		mid + up * PusherSpec.RAIL_WALL_HEIGHT,
-		SurfacePalette.cabinet_frame(),
+		SurfacePalette.chrome(),
 		ContactMaterials.steel()
 	)
 	cover.rotation = Vector3(0.0, 0.0, tilt)
@@ -211,7 +211,7 @@ func _build_collar(side: int, label: String) -> void:
 			"PortCollar%s%s" % [label, key],
 			Vector3(segment.length, PusherSpec.RAIL_COLLAR_THICKNESS, depth),
 			mid + up * offsets[key],
-			SurfacePalette.cabinet_frame(),
+			SurfacePalette.chrome(),
 			ContactMaterials.steel()
 		)
 		slab.rotation = Vector3(0.0, 0.0, segment.tilt)
@@ -226,7 +226,7 @@ func _build_hopper(side: int, label: String) -> void:
 		"Hopper" + label,
 		Vector3(0.9, 1.5, 0.9),
 		Vector3(side * x, _rail_y(x) - 0.25, PusherSpec.RAIL_Z),
-		SurfacePalette.cabinet_frame()
+		SurfacePalette.chrome()
 	)
 	# 機械室の作業灯。開口の奥が真っ黒だと壁に穴が開いているように見えない。
 	var lamp := OmniLight3D.new()
@@ -256,7 +256,7 @@ func _build_port_frame(side: int, label: String) -> void:
 			"PortJamb%s%s" % [label, "B" if edge < 0.0 else "F"],
 			Vector3(0.05, y_top - y_bottom + 0.06, 0.04),
 			Vector3(x, (y_top + y_bottom) * 0.5, PusherSpec.RAIL_Z + edge * (half_depth + 0.02)),
-			SurfacePalette.cabinet_frame()
+			SurfacePalette.chrome()
 		)
 	# 上端だけ光らせる。暗い台内で左右の口の位置が読めるようにする最小限。
 	PropBuilder.decor_box(

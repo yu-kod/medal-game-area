@@ -365,6 +365,15 @@ const TRAY_LIP_HEIGHT := 0.20
 ## 実機なら手ですくう部分で、ここが溢れると床にこぼれる。
 const TRAY_CAPACITY := 160
 
+# --- 映り込み ---
+
+## 映り込みを効かせる範囲。1 席ぶんの筐体を包む。
+const PROBE_CENTER := Vector3(0.0, -0.5, 0.5)
+const PROBE_SIZE := Vector3(8.4, 20.0, 13.0)
+## 写す位置(PROBE_CENTER からのずれ)。ガラスの箱の中、盤面の 370mm 上。
+## 以前は盤面の床下にあり、真っ暗な機械室が映り込んで内壁もメダルも黒く沈んでいた。
+const PROBE_EYE := Vector3(0.0, 4.2, -0.5)
+
 # --- 前面ガラス ---
 
 const GLASS_Z := MOUTH_Z_FRONT
@@ -416,7 +425,7 @@ const STOOL_Z := CABINET_Z_FRONT + 3.30
 
 # --- メダルカップ ---
 #
-# 受け皿の右脇、払い出し口の横を塞ぐ棚(PusherShell の MouthPanel)の上面に置く。
+# 受け皿の右脇、操作台(PusherDressSpec.console_pod_box)の上面、投入ユニットの外側に置く。
 # 受け皿の中に置くと払い出されたメダルの物理と重なるので、必ず棚の上。
 # モデルは PropModels.CUP。見た目だけで当たり判定は持たない。
 
@@ -424,34 +433,13 @@ const STOOL_Z := CABINET_Z_FRONT + 3.30
 const CUP_HEIGHT := 1.0
 
 
-## カップの置き場所。棚の上面(GLASS_Y_BOTTOM)の中央。
+## カップの置き場所。
 static func cup_origin() -> Vector3:
-	var ledge_x_inner := TRAY_HALF_WIDTH + TRAY_WALL_THICKNESS
-	return Vector3(
-		(ledge_x_inner + CABINET_HALF_WIDTH) * 0.5,
-		GLASS_Y_BOTTOM,
-		(GLASS_Z + CABINET_Z_FRONT) * 0.5
-	)
+	return Vector3(CABINET_HALF_WIDTH - 0.46, GLASS_Y_BOTTOM, GLASS_Z + 1.05)
 
 
-# --- 前面パネル ---
-#
-# 受け皿より下の前面(PusherShell の CabinetApron)に被せる、見た目だけのパネル。
-# 箱(当たり判定)はそのまま残し、その手前に薄く重ねる。モデルは PropModels.FRONT_PANEL。
-
-## 前面の箱の上端。受け皿の床から 20mm 下。PusherShell の CabinetApron と共有する。
+## 前面の箱の上端。受け皿の床から 20mm 下。
 const APRON_Y_TOP := TRAY_FLOOR_Y - 0.2
-## パネルの厚み。箱の手前にこれだけ張り出す。
-const FRONT_PANEL_DEPTH := 0.15
-
-
-## パネルが収まる箱。筐体の幅いっぱい、床から前面の箱の上端まで。
-static func front_panel_box() -> AABB:
-	return AABB(
-		Vector3(-CABINET_HALF_WIDTH, CABINET_Y_BOTTOM, CABINET_Z_FRONT),
-		Vector3(CABINET_HALF_WIDTH * 2.0, APRON_Y_TOP - CABINET_Y_BOTTOM, FRONT_PANEL_DEPTH)
-	)
-
 
 # --- 側壁の LED ---
 #
@@ -478,28 +466,9 @@ static func wall_led_positions() -> PackedVector3Array:
 	return out
 
 
-# --- ガラス左右のパネル ---
-#
-# ガラスの左右を塞ぐ箱(PusherShell の FrontPanelL/R)の手前に被せる、見た目だけのパネル。
-# 席に座って真っ先に目に入る面。モデルは PropModels.GLASS_SIDE_PANEL。
-
-## ガラスと縦框が占める半幅。これより外側が FrontPanelL/R。
-const GLASS_OPENING_HALF_WIDTH := LOWER_HALF_WIDTH + 0.2
-## パネルの厚み。
-const GLASS_SIDE_PANEL_DEPTH := 0.12
-## FrontPanelL/R の手前の面。箱は GLASS_Z を中心に厚み 0.14(PusherShell.PANEL_THICKNESS)。
-const GLASS_SIDE_PANEL_Z := GLASS_Z + 0.07
-
-
-## パネルが収まる箱。side は -1 が左、+1 が右。
-static func glass_side_panel_box(side: float) -> AABB:
-	var width := CABINET_HALF_WIDTH - GLASS_OPENING_HALF_WIDTH
-	var x_left := GLASS_OPENING_HALF_WIDTH if side > 0.0 else -CABINET_HALF_WIDTH
-	return AABB(
-		Vector3(x_left, GLASS_Y_BOTTOM, GLASS_SIDE_PANEL_Z),
-		Vector3(width, GLASS_Y_TOP - GLASS_Y_BOTTOM, GLASS_SIDE_PANEL_DEPTH)
-	)
-
+## 前面ガラスの半幅。実機のサテライトは前面のほぼ全部がガラスで、両脇は柱だけ。
+## 盤面(半幅 1.78)より広いぶんには、左右の棚(PusherDressSpec)が見える。
+const GLASS_OPENING_HALF_WIDTH := CABINET_HALF_WIDTH - 0.30
 
 # --- 島(マルチステーション) ---
 #
@@ -616,29 +585,17 @@ const BACKBOARD_Y_BOTTOM := WALL_TOP_Y
 const BACKBOARD_Y_TOP := GLASS_Y_TOP
 
 const SCREEN_Z := DECK_Z_FRONT + 0.03
-## 台の内幅いっぱいに広げた 16:9 のモニター。
+## 席の幅いっぱいの 16:9 のモニター。盤面(半幅 1.78)より広い。
 ## 保留もクレジットもこの中に出すので、外付けのランプや表示器は要らない。
-const SCREEN_HALF_WIDTH := 1.72
-## 天板を上げたぶん空いたバックボードの中ほどに掛ける。
+const SCREEN_HALF_WIDTH := 2.60
+## 盤面の後壁(WALL_TOP_Y)のすぐ上に据える。
 ## 上限は画角で決まる ── 盤面を見下ろす視界の上端が 5.2 あたりなので、
 ## 画面の上端(SCREEN_Y_TOP)がそれを超えると首を振らないと全部見えない。
-const SCREEN_Y_BOTTOM := 2.90
+const SCREEN_Y_BOTTOM := 1.95
 const SCREEN_Y_TOP := SCREEN_Y_BOTTOM + SCREEN_HALF_WIDTH * 2.0 * 9.0 / 16.0
 ## 額縁の張り出し。画面より一回り大きい黒枠で、筐体に嵌まっている感じを出す。
 const SCREEN_BEZEL_MARGIN := 0.10
 const SCREEN_BEZEL_DEPTH := 0.14
-## 画面の上、天板までの空きに被せる飾り(PropModels.BACKBOARD_CREST)の厚み。見た目だけ。
-const BACKBOARD_CREST_DEPTH := 0.10
-
-
-## 飾りが収まる箱。台の内幅いっぱい、額縁の上端から天板まで。
-static func backboard_crest_box() -> AABB:
-	var bottom := SCREEN_Y_TOP + SCREEN_BEZEL_MARGIN
-	return AABB(
-		Vector3(-FIELD_HALF_WIDTH, bottom, BACKBOARD_Z),
-		Vector3(FIELD_HALF_WIDTH * 2.0, BACKBOARD_Y_TOP - bottom, BACKBOARD_CREST_DEPTH)
-	)
-
 
 ## 画面の中の保留の数。実機のランプの数(Roulette.STOCK_MAX)と揃える。
 const STOCK_LAMP_COUNT := 6

@@ -2,19 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bcxwd7skoupqu"
-path="res://.godot/imported/backboard_crest_model_rm.jpg-1307fa3e665d71128605e32fc04a65d0.ctex"
+uid="uid://rj6e86enlmh4"
+path="res://.godot/imported/side.jpg-114b5d96efb8799f9deb6252d71ffb45.ctex"
 metadata={
 "vram_texture": false
-}
-generator_parameters={
-"md5": "c1a04c94ae26b106d5d2a4798ff41189"
 }
 
 [deps]
 
-source_file="res://assets/models/backboard_crest_model_rm.jpg"
-dest_files=["res://.godot/imported/backboard_crest_model_rm.jpg-1307fa3e665d71128605e32fc04a65d0.ctex"]
+source_file="res://assets/textures/cabinet/side.jpg"
+dest_files=["res://.godot/imported/side.jpg-114b5d96efb8799f9deb6252d71ffb45.ctex"]
 
 [params]
 
@@ -26,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

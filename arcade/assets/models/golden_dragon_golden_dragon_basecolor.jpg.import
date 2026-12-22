@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://de1w3i0pcn0t6"
-path="res://.godot/imported/pusher_glass_side_panel_model_rm.jpg-4c8c9e08ee2a0994e544f21aabc763c9.ctex"
+uid="uid://o3h2mcyorspt"
+path="res://.godot/imported/golden_dragon_golden_dragon_basecolor.jpg-2051df28a1a992d80a5cc47e8c53fafd.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "889fe6b58a1d0a2de744ef24e61a3260"
+"md5": "57cc1a3d5f41a8db8574cd893c74d671"
 }
 
 [deps]
 
-source_file="res://assets/models/pusher_glass_side_panel_model_rm.jpg"
-dest_files=["res://.godot/imported/pusher_glass_side_panel_model_rm.jpg-4c8c9e08ee2a0994e544f21aabc763c9.ctex"]
+source_file="res://assets/models/golden_dragon_golden_dragon_basecolor.jpg"
+dest_files=["res://.godot/imported/golden_dragon_golden_dragon_basecolor.jpg-2051df28a1a992d80a5cc47e8c53fafd.ctex"]
 
 [params]
 
