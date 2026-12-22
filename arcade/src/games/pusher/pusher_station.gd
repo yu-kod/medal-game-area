@@ -187,6 +187,7 @@ func _ready() -> void:
 	if not simulated:
 		# 遊んでいない席。盤は動かすが、メダルは剛体を持たない見た目だけの山にする。
 		add_child(PusherStaticPile.create(9001 + station_index * 37))
+		add_child(RouletteScreen.create(false))
 		set_physics_process(false)
 		return
 

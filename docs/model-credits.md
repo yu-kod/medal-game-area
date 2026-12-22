@@ -36,4 +36,7 @@
 ## 筐体の印刷パネル
 
 `arcade/assets/textures/cabinet/` の画像は、このプロジェクトのために SVG で描いて JPEG に書き出したもの(2026-12-22)。
-文字は Dela Gothic One(メダルプッシャー)と Bungee(MEDAL PUSHER)。どちらも SIL Open Font License 1.1 で、フォントそのものは同梱していない。
+文字は Dela Gothic One(メダルプッシャー)と Bungee(MEDAL PUSHER)。どちらも SIL Open Font License 1.1。
+
+`arcade/assets/textures/screen/` の抽選画面の絵も同じ作り方。画面の英数字は Bungee をそのまま使うので、
+`arcade/assets/fonts/bungee.woff2` に同梱している(ライセンスは `docs/licenses/bungee-OFL.txt`)。

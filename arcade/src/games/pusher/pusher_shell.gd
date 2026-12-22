@@ -135,7 +135,7 @@ static func _build_house_lights(parent: Node3D, simulated: bool) -> void:
 	# 重なった中央だけが白く飛ぶ。全体が均一に見える強さで止める。
 	var lamps := [
 		# z 位置, 色, 強さ, 影を落とすか
-		[lower_center + 1.40, Color(0.86, 0.91, 1.0), 1.5, false],
+		[lower_center + 1.40, Color(0.86, 0.91, 1.0), 1.2, false],
 		[lower_center - 1.40, Color(0.86, 0.91, 1.0), 1.6, simulated],
 		# 奥は電球色を混ぜる。1 色だけだと山が平らに見える(設計書 11 章)。
 		[upper_center, Color(1.0, 0.84, 0.62), 1.8, false],
