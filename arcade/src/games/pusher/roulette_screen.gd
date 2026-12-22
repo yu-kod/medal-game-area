@@ -14,12 +14,17 @@ extends Node3D
 ## ずれると画面の中の丸が楕円になる。
 const VIEW_SIZE := Vector2i(1024, 576)
 
+## 遊んでいる席の画面か。false の席は待機中の絵を 1 度だけ描いて止める。
+## 島の全席で毎フレーム描き直すと、誰も見ていない画面に描画を使う。
+var live := true
+
 var _reel: RouletteReel
 
 
-static func create() -> RouletteScreen:
+static func create(is_live := true) -> RouletteScreen:
 	var screen := RouletteScreen.new()
 	screen.name = "RouletteScreen"
+	screen.live = is_live
 	return screen
 
 
@@ -29,11 +34,15 @@ func _ready() -> void:
 	viewport.size = VIEW_SIZE
 	viewport.disable_3d = true
 	viewport.transparent_bg = false
-	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	viewport.render_target_update_mode = (
+		SubViewport.UPDATE_ALWAYS if live else SubViewport.UPDATE_ONCE
+	)
 	add_child(viewport)
 
 	_reel = RouletteReel.create(VIEW_SIZE)
 	viewport.add_child(_reel)
+	# ツリーに入ると自動で動き出すので、入れたあとに止める。
+	_reel.set_process(live)
 
 	_build_monitor(viewport.get_texture())
 

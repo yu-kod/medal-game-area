@@ -15,6 +15,18 @@ extends Control
 ## 絵柄。揃えば当たり。ハズレ用の絵柄も同じ扱いで並べる。
 enum Symbol { SMALL, BIG, JACKPOT, BLANK_A, BLANK_B, BLANK_C }
 
+const SYMBOL_ART := {
+	Symbol.SMALL: preload("res://assets/textures/screen/small.png"),
+	Symbol.BIG: preload("res://assets/textures/screen/big.png"),
+	Symbol.JACKPOT: preload("res://assets/textures/screen/jackpot.png"),
+	Symbol.BLANK_A: preload("res://assets/textures/screen/blank_a.png"),
+	Symbol.BLANK_B: preload("res://assets/textures/screen/blank_b.png"),
+	Symbol.BLANK_C: preload("res://assets/textures/screen/blank_c.png"),
+}
+## 画面の地。台の名前とリールの金枠まで描いてある(1024 x 576)。
+const BACKGROUND := preload("res://assets/textures/screen/background.jpg")
+const FONT := preload("res://assets/fonts/bungee.woff2")
+
 const DRUM_COUNT := 3
 ## ドラムに巻いてある絵柄の並び。1 周ぶん。
 const STRIP := [
@@ -46,11 +58,11 @@ const HEADER_HEIGHT := 62.0
 const FOOTER_TOP := 452.0
 const MARGIN := 34.0
 
-const COLOR_BACK := Color(0.020, 0.025, 0.045)
-const COLOR_PANEL := Color(0.048, 0.058, 0.098)
-const COLOR_WINDOW := Color(0.072, 0.082, 0.130)
-const COLOR_LINE := Color(0.20, 0.24, 0.34)
-const COLOR_DIM := Color(0.50, 0.57, 0.70)
+const COLOR_OUTLINE := Color(0.10, 0.02, 0.16)
+## リールの帯。実機のドラムと同じ生成り。
+const COLOR_STRIP := Color(0.97, 0.94, 0.86)
+const COLOR_LINE := Color(0.55, 0.32, 0.12)
+const COLOR_DIM := Color(0.86, 0.78, 0.92)
 const COLOR_TEXT := Color(0.90, 0.94, 1.00)
 const COLOR_ACCENT := Color(1.00, 0.82, 0.42)
 
@@ -68,7 +80,6 @@ var _credit := 0
 var _payout_pending := 0
 var _pulse := 0.0
 var _rng := RandomNumberGenerator.new()
-var _font: Font
 
 
 static func create(view_size: Vector2i) -> RouletteReel:
@@ -77,10 +88,6 @@ static func create(view_size: Vector2i) -> RouletteReel:
 	reel.size = Vector2(view_size)
 	reel._rng.seed = 991
 	return reel
-
-
-func _ready() -> void:
-	_font = ThemeDB.fallback_font
 
 
 ## 決まっている結果の目まで回して止める。
@@ -187,30 +194,23 @@ func _pick_cell(symbol: int) -> int:
 
 func _draw() -> void:
 	var view := size
-	draw_rect(Rect2(Vector2.ZERO, view), COLOR_BACK)
-
-	# リールを先に描く。窓からはみ出したコマを隠す帯が上下に伸びるので、
-	# あとから帯を描かないと、その覆いに文字が塗り潰される。
+	draw_texture_rect(BACKGROUND, Rect2(Vector2.ZERO, view), false)
 	_draw_reels(Rect2(0.0, HEADER_HEIGHT, view.x, FOOTER_TOP - HEADER_HEIGHT))
 	_draw_header(Rect2(0.0, 0.0, view.x, HEADER_HEIGHT))
 	_draw_footer(Rect2(0.0, FOOTER_TOP, view.x, view.y - FOOTER_TOP))
 	_draw_scanlines(view)
 
 
-## 上の帯。台の名前と、いま何をしているか。
-func _draw_header(bar: Rect2) -> void:
-	draw_rect(bar, COLOR_PANEL)
-	draw_line(Vector2(0.0, bar.end.y), Vector2(bar.end.x, bar.end.y), COLOR_LINE, 2.0)
-	draw_string(
-		_font,
-		Vector2(MARGIN, bar.position.y + 43.0),
-		"MEDAL CHANCE",
-		HORIZONTAL_ALIGNMENT_LEFT,
-		-1,
-		34,
-		COLOR_ACCENT
-	)
+## 縁取りした文字。派手な地の上では、縁が無いと読めない。
+func _text(
+	at: Vector2, text: String, align: HorizontalAlignment, width: float, font_size: int, tint: Color
+) -> void:
+	draw_string_outline(FONT, at, text, align, width, font_size, 10, COLOR_OUTLINE)
+	draw_string(FONT, at, text, align, width, font_size, tint)
 
+
+## 上の帯の右側。いま何をしているか。台の名前は地の絵に入っている。
+func _draw_header(bar: Rect2) -> void:
 	var state := "WAITING"
 	var lit := false
 	if _spinning:
@@ -219,14 +219,13 @@ func _draw_header(bar: Rect2) -> void:
 	elif _result > Roulette.Outcome.LOSE:
 		state = ["", "SMALL WIN", "BIG WIN", "JACKPOT!!"][_result]
 		lit = true
-	draw_string(
-		_font,
+	_text(
 		Vector2(bar.end.x - 340.0 - MARGIN, bar.position.y + 42.0),
 		state,
 		HORIZONTAL_ALIGNMENT_RIGHT,
 		340.0,
 		30,
-		COLOR_TEXT if lit else COLOR_DIM
+		COLOR_ACCENT if lit else COLOR_DIM
 	)
 
 
@@ -245,45 +244,46 @@ func _draw_reels(area: Rect2) -> void:
 
 ## ドラム 1 本ぶん。窓の中に 3 コマ見える。
 func _draw_drum(window: Rect2, offset: float) -> void:
-	draw_rect(window, COLOR_WINDOW)
+	draw_rect(window, COLOR_STRIP)
 
-	var center_y := window.position.y + window.size.y * 0.5
+	var center := window.get_center()
 	var base := int(floor(offset / CELL_HEIGHT))
 	for step in range(-2, 3):
 		var index := base + step
-		var y := center_y - (offset - index * CELL_HEIGHT) - CELL_HEIGHT * 0.5
-		if y > window.end.y or y + CELL_HEIGHT < window.position.y:
-			continue
-		_draw_symbol(
-			Rect2(window.position.x, y, window.size.x, CELL_HEIGHT),
-			STRIP[posmod(index, STRIP.size())]
-		)
+		var y := center.y - (offset - index * CELL_HEIGHT) - CELL_HEIGHT * 0.5
+		var picture: Texture2D = SYMBOL_ART[STRIP[posmod(index, STRIP.size())]]
+		var cell := Rect2(center.x - CELL_HEIGHT * 0.5, y, CELL_HEIGHT, CELL_HEIGHT)
+		var parts := clip_cell(cell, window, picture.get_size())
+		if parts[0].has_area():
+			draw_texture_rect_region(picture, parts[0], parts[1])
 
-	# 窓の外に出たぶんを隠す。上下の帯で切る。
-	draw_rect(
-		Rect2(window.position.x, window.position.y - CELL_HEIGHT, window.size.x, CELL_HEIGHT),
-		COLOR_BACK
+	# 円筒の陰。上下を暗く落とすと、板ではなく回る筒に見える。
+	_draw_shade(Rect2(window.position, Vector2(window.size.x, CELL_HEIGHT)), 0.62, 0.0)
+	_draw_shade(
+		Rect2(window.position.x, window.end.y - CELL_HEIGHT, window.size.x, CELL_HEIGHT), 0.0, 0.62
 	)
-	draw_rect(Rect2(window.position.x, window.end.y, window.size.x, CELL_HEIGHT), COLOR_BACK)
-	draw_rect(window, COLOR_LINE, false, 3.0)
+	draw_rect(window, COLOR_LINE, false, 4.0)
 
 
-func _draw_symbol(cell: Rect2, symbol: int) -> void:
-	var middle := cell.get_center()
-	var radius := minf(cell.size.x, cell.size.y) * 0.30
-	match symbol:
-		Symbol.SMALL:
-			draw_circle(middle, radius, Color(0.45, 0.78, 1.0))
-		Symbol.BIG:
-			draw_circle(middle, radius, Color(1.0, 0.66, 0.22))
-			draw_arc(middle, radius * 1.35, 0.0, TAU, 32, Color(1.0, 0.82, 0.40), 5.0)
-		Symbol.JACKPOT:
-			draw_circle(middle, radius * 1.1, Color(1.0, 0.26, 0.30))
-			draw_arc(middle, radius * 1.55, 0.0, TAU, 40, Color(1.0, 0.92, 0.60), 7.0)
-		_:
-			# ハズレ用の絵柄。控えめな図形にして、当たりの絵柄と一目で区別が付くようにする。
-			var box := Vector2(radius * 0.9, radius * 0.9)
-			draw_rect(Rect2(middle - box * 0.5, box), Color(0.28, 0.31, 0.38))
+func _draw_shade(area: Rect2, top: float, bottom: float) -> void:
+	var high := Color(COLOR_OUTLINE, top)
+	var low := Color(COLOR_OUTLINE, bottom)
+	draw_polygon(
+		[
+			area.position,
+			Vector2(area.end.x, area.position.y),
+			area.end,
+			Vector2(area.position.x, area.end.y)
+		],
+		[high, high, low, low]
+	)
+
+
+## コマを窓で切り、[描く場所, 絵のどこを使うか] を返す。窓の外なら面積の無い場所になる。
+static func clip_cell(cell: Rect2, window: Rect2, picture: Vector2) -> Array[Rect2]:
+	var shown := cell.intersection(window)
+	var ratio := picture / cell.size
+	return [shown, Rect2((shown.position - cell.position) * ratio, shown.size * ratio)]
 
 
 ## 中央の当たりライン。当たりのときとリーチのときだけ光らせる。
@@ -297,42 +297,34 @@ func _draw_payline(line: Rect2) -> void:
 		# 明滅させる。長い演出を足すならここを起点にする。
 		tint = COLOR_LINE.lerp(Color(1.0, 0.40, 0.30), 0.5 + 0.5 * sin(_pulse * 12.0))
 		width = 6.0
-	draw_rect(line.grow(8.0), tint, false, width)
+	draw_rect(line.grow(4.0), tint, false, width)
 
 
 ## 下の帯。保留・払い出し中・クレジット。
 func _draw_footer(bar: Rect2) -> void:
-	draw_rect(bar, COLOR_PANEL)
-	draw_line(Vector2(0.0, bar.position.y), Vector2(bar.end.x, bar.position.y), COLOR_LINE, 2.0)
-
 	_draw_stock(bar)
 	_draw_payout(bar)
 	_draw_credit(bar)
 
 
-## 保留。溜まっている数だけ点く。実機のランプをそのまま画面に移したもの。
+## 保留。溜まっている数だけメダルが点く。実機のランプをそのまま画面に移したもの。
 func _draw_stock(bar: Rect2) -> void:
-	draw_string(
-		_font,
-		Vector2(MARGIN, bar.position.y + 34.0),
+	_text(
+		Vector2(MARGIN, bar.position.y + 40.0),
 		"STOCK",
 		HORIZONTAL_ALIGNMENT_LEFT,
 		-1,
-		22,
+		24,
 		COLOR_DIM
 	)
-
-	var pip := 26.0
-	var gap := 12.0
-	var top := bar.position.y + 52.0
+	var pip := 46.0
+	var top := bar.position.y + 54.0
 	for index in PusherSpec.STOCK_LAMP_COUNT:
-		var box := Rect2(MARGIN + index * (pip + gap), top, pip, pip)
+		var box := Rect2(MARGIN + index * (pip + 4.0), top, pip, pip)
+		draw_circle(box.get_center(), pip * 0.40, Color(COLOR_OUTLINE, 0.85))
+		draw_arc(box.get_center(), pip * 0.40, 0.0, TAU, 32, COLOR_LINE, 3.0, true)
 		if index < _stock:
-			draw_rect(box, COLOR_ACCENT)
-			draw_rect(box.grow(3.0), Color(COLOR_ACCENT, 0.5), false, 2.0)
-		else:
-			draw_rect(box, Color(0.11, 0.13, 0.19))
-			draw_rect(box, COLOR_LINE, false, 2.0)
+			draw_texture_rect(SYMBOL_ART[Symbol.BIG], box, false)
 
 
 ## 払い出し中の残り枚数。出し切ったら消える。
@@ -340,43 +332,40 @@ func _draw_payout(bar: Rect2) -> void:
 	if _payout_pending <= 0:
 		return
 	var blink := 0.55 + 0.45 * sin(_pulse * 8.0)
-	draw_string(
-		_font,
-		Vector2(bar.size.x * 0.5 - 170.0, bar.position.y + 62.0),
+	_text(
+		Vector2(bar.size.x * 0.5 - 170.0, bar.position.y + 78.0),
 		"PAYOUT  %d" % _payout_pending,
 		HORIZONTAL_ALIGNMENT_CENTER,
 		340.0,
-		36,
+		38,
 		Color(1.0, 0.72, 0.30, blink)
 	)
 
 
 ## クレジット。右下に小さく。台の主役ではないので目立たせない。
 func _draw_credit(bar: Rect2) -> void:
-	var right := bar.end.x - MARGIN
-	draw_string(
-		_font,
-		Vector2(right - 260.0, bar.position.y + 34.0),
+	var left := bar.end.x - MARGIN - 260.0
+	_text(
+		Vector2(left, bar.position.y + 40.0),
 		"CREDIT",
 		HORIZONTAL_ALIGNMENT_RIGHT,
 		260.0,
-		22,
+		24,
 		COLOR_DIM
 	)
-	draw_string(
-		_font,
-		Vector2(right - 260.0, bar.position.y + 80.0),
+	_text(
+		Vector2(left, bar.position.y + 94.0),
 		str(_credit),
 		HORIZONTAL_ALIGNMENT_RIGHT,
 		260.0,
-		40,
+		48,
 		COLOR_TEXT
 	)
 
 
 ## 走査線。うっすら横縞を重ねると、板ではなくモニターに見える。
 func _draw_scanlines(view: Vector2) -> void:
-	var tint := Color(0.0, 0.0, 0.0, 0.16)
+	var tint := Color(0.0, 0.0, 0.0, 0.08)
 	var y := 0.0
 	while y < view.y:
 		draw_rect(Rect2(0.0, y, view.x, 2.0), tint)
