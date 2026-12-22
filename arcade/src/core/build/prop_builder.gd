@@ -72,6 +72,38 @@ static func decor_rounded(
 	)
 
 
+## 金の額に入った印刷パネル。手前(+z)を向く。
+static func framed_art(
+	parent: Node3D,
+	label: String,
+	low: Vector2,
+	high: Vector2,
+	z: float,
+	path: String,
+	glow: float,
+	frame := 0.12
+) -> void:
+	var quad := QuadMesh.new()
+	quad.size = high - low
+	var center := (low + high) * 0.5
+	decor_mesh(
+		parent, label, quad, Vector3(center.x, center.y, z + 0.02), SurfacePalette.art(path, glow)
+	)
+	var gold := SurfacePalette.gold()
+	var back := z - 0.02
+	var front := z + frame * 0.8
+	for edge in [
+		["Top", Vector2(low.x - frame, high.y), Vector2(high.x + frame, high.y + frame)],
+		["Bottom", Vector2(low.x - frame, low.y - frame), Vector2(high.x + frame, low.y)],
+		["Left", Vector2(low.x - frame, low.y), Vector2(low.x, high.y)],
+		["Right", Vector2(high.x, low.y), Vector2(high.x + frame, high.y)],
+	]:
+		var a: Vector2 = edge[1]
+		var b: Vector2 = edge[2]
+		var bar := AABB(Vector3(a.x, a.y, back), Vector3(b.x - a.x, b.y - a.y, front - back))
+		decor_rounded(parent, label + "Frame" + str(edge[0]), bar, frame * 0.5, gold)
+
+
 ## 当たり判定を持たない飾りのメッシュ。
 static func decor_mesh(
 	parent: Node3D, node_name: String, mesh: Mesh, center: Vector3, material: Material

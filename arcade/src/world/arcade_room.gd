@@ -323,24 +323,6 @@ func _build_counters() -> void:
 		)
 
 
-## メダル競馬の筐体(#88)。箱で組む。遊ぶ画面は RacePanel で、ここは見た目だけ。
+## メダル競馬の筐体(#88)。遊ぶ画面は RacePanel で、ここは見た目だけ。
 func _build_race() -> void:
-	var body := StandardMaterial3D.new()
-	body.albedo_color = Color(0.10, 0.08, 0.14)
-	body.roughness = 0.6
-	PropBuilder.static_box(self, "RaceCabinet", RACE_SIZE, RACE_CENTER, body)
-
-	# 芝のコースが光る画面。店内は暗いので、自分で光らせないと見えない。
-	var turf := StandardMaterial3D.new()
-	turf.albedo_color = Color(0.15, 0.55, 0.25)
-	turf.emission_enabled = true
-	turf.emission = Color(0.2, 0.8, 0.35)
-	turf.emission_energy_multiplier = 1.5
-	var face := race_face()
-	PropBuilder.decor_box(
-		self,
-		"RaceScreen",
-		Vector3(RACE_SIZE.x - 2.0, RACE_SIZE.y * 0.45, 0.1),
-		Vector3(face.x, face.y, face.z - 0.06),
-		turf
-	)
+	RaceCabinet.build(self, race_bounds())

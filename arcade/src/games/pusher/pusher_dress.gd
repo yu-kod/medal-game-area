@@ -89,7 +89,7 @@ static func _build_body(parent: Node3D) -> void:
 		# 回したあとの横は、右の面では -z、左の面では +z を向く。
 		var z_mid := (back + front) * 0.5
 		var half := (front - back) * 0.5 - 0.45
-		_framed_art(
+		PropBuilder.framed_art(
 			flank,
 			"FlankArt",
 			Vector2(-side * z_mid - half, bottom + 1.3),
@@ -137,45 +137,7 @@ static func _build_apron(parent: Node3D) -> void:
 	)
 	var low := Vector2(-HALF + 0.42, kick_top + 0.4)
 	var high := Vector2(HALF - 0.42, PusherSpec.APRON_Y_TOP - 0.4)
-	_framed_art(parent, "ApronArt", low, high, front, ART_APRON, 0.35)
-
-
-## 金の額に入った印刷パネル。手前(+z)を向く。
-static func _framed_art(
-	parent: Node3D,
-	label: String,
-	low: Vector2,
-	high: Vector2,
-	z: float,
-	path: String,
-	glow: float,
-	frame := 0.12
-) -> void:
-	var quad := QuadMesh.new()
-	quad.size = high - low
-	var center := (low + high) * 0.5
-	PropBuilder.decor_mesh(
-		parent, label, quad, Vector3(center.x, center.y, z + 0.02), SurfacePalette.art(path, glow)
-	)
-	var gold := SurfacePalette.gold()
-	var back := z - 0.02
-	var front := z + frame * 0.8
-	for edge in [
-		["Top", Vector2(low.x - frame, high.y), Vector2(high.x + frame, high.y + frame)],
-		["Bottom", Vector2(low.x - frame, low.y - frame), Vector2(high.x + frame, low.y)],
-		["Left", Vector2(low.x - frame, low.y), Vector2(low.x, high.y)],
-		["Right", Vector2(high.x, low.y), Vector2(high.x + frame, high.y)],
-	]:
-		var a: Vector2 = edge[1]
-		var b: Vector2 = edge[2]
-		_slab(
-			parent,
-			label + "Frame" + str(edge[0]),
-			Vector3(a.x, a.y, back),
-			Vector3(b.x, b.y, front),
-			gold,
-			frame * 0.5
-		)
+	PropBuilder.framed_art(parent, "ApronArt", low, high, front, ART_APRON, 0.35)
 
 
 ## ガラスの箱の柱と横のガラス。前面のガラスは当たり判定を持つので PusherShell にある。
@@ -252,7 +214,7 @@ static func _build_side_decks(parent: Node3D) -> void:
 		)
 		# 棚の前垂れ。ガラス越しに回収路の側面が見えないように塞ぐ。
 		var fascia_z := box.end.z
-		_framed_art(
+		PropBuilder.framed_art(
 			parent,
 			"SideFascia" + label,
 			Vector2(box.position.x + 0.10, PusherSpec.GLASS_Y_BOTTOM + 0.05),
@@ -328,7 +290,7 @@ static func _build_backdrop(parent: Node3D) -> void:
 			)
 		)
 		var wing := _span(side, half + rim + 0.12, inner - 0.12)
-		_framed_art(
+		PropBuilder.framed_art(
 			parent,
 			"Wing" + _side_name(side),
 			Vector2(wing.x, low),
@@ -342,7 +304,7 @@ static func _build_backdrop(parent: Node3D) -> void:
 		parent, "ScreenLeds", beads, PusherDressSpec.LED_RADIUS, SurfacePalette.led_chase()
 	)
 	# 画面の上、天板まで。
-	_framed_art(
+	PropBuilder.framed_art(
 		parent,
 		"Crest",
 		Vector2(-inner + 0.2, high + rim + 0.14),
@@ -376,7 +338,7 @@ static func _build_console(parent: Node3D) -> void:
 			parent, "ConsolePod" + label, PusherDressSpec.console_pod_box(side), 0.22, pearl
 		)
 		_build_slot_unit(parent, side)
-		_build_button(parent, side)
+		build_button(parent, label, PusherDressSpec.button_center(side))
 
 	# 操作台の下を通る金の帯と LED。
 	var front := PusherSpec.CABINET_Z_FRONT + PusherDressSpec.CONSOLE_OVERHANG
@@ -436,28 +398,21 @@ static func _build_slot_unit(parent: Node3D, side: float) -> void:
 	)
 
 
-static func _build_button(parent: Node3D, side: float) -> void:
-	var at := PusherDressSpec.button_center(side)
+## 丸い照光ボタン。at は台の面。
+static func build_button(parent: Node3D, label: String, at: Vector3) -> void:
+	var radius := PusherDressSpec.BUTTON_RADIUS
 	var ring := CylinderMesh.new()
-	ring.top_radius = PusherDressSpec.BUTTON_RADIUS
-	ring.bottom_radius = PusherDressSpec.BUTTON_RADIUS + 0.05
+	ring.top_radius = radius
+	ring.bottom_radius = radius + 0.05
 	ring.height = 0.10
 	PropBuilder.decor_mesh(
-		parent,
-		"ButtonRing" + _side_name(side),
-		ring,
-		at + Vector3(0.0, 0.05, 0.0),
-		SurfacePalette.chrome()
+		parent, "ButtonRing" + label, ring, at + Vector3(0.0, 0.05, 0.0), SurfacePalette.chrome()
 	)
 	var dome := SphereMesh.new()
-	dome.radius = PusherDressSpec.BUTTON_RADIUS * 0.82
+	dome.radius = radius * 0.82
 	dome.height = 0.26
 	PropBuilder.decor_mesh(
-		parent,
-		"Button" + _side_name(side),
-		dome,
-		at + Vector3(0.0, 0.10, 0.0),
-		SurfacePalette.button_lens()
+		parent, "Button" + label, dome, at + Vector3(0.0, 0.10, 0.0), SurfacePalette.button_lens()
 	)
 
 
@@ -468,7 +423,7 @@ static func _build_marquee(parent: Node3D) -> void:
 	var frame := PusherDressSpec.MARQUEE_FRAME
 	var low := Vector2(box.position.x + frame * 2.6, box.position.y + frame * 2.0)
 	var high := Vector2(box.end.x - frame * 2.6, box.end.y - frame * 2.0)
-	_framed_art(parent, "MarqueeArt", low, high, box.end.z, ART_MARQUEE, 1.0, frame)
+	PropBuilder.framed_art(parent, "MarqueeArt", low, high, box.end.z, ART_MARQUEE, 1.0, frame)
 	var z := box.end.z + frame * 0.8
 	var points := PackedVector3Array()
 	for y in [low.y - frame * 0.5, high.y + frame * 0.5]:
