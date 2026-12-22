@@ -26,11 +26,6 @@ void fragment() {
 """
 
 
-## 筐体の外装。艶のある濃紺の樹脂。
-static func cabinet_body() -> StandardMaterial3D:
-	return _opaque(&"cabinet_body", Color(0.07, 0.08, 0.12), 0.38, 0.0)
-
-
 ## 筐体の外装。艶のある白い樹脂。実機の新しい台は白と金が多く、暗い店内でも形が読める。
 static func pearl() -> StandardMaterial3D:
 	var material := _opaque(&"pearl", Color(0.80, 0.78, 0.76), 0.28, 0.0)
@@ -42,7 +37,12 @@ static func pearl() -> StandardMaterial3D:
 
 ## 金の縁取り。めっきした樹脂。
 static func gold() -> StandardMaterial3D:
-	return _opaque(&"gold", Color(1.0, 0.70, 0.27), 0.24, 1.0)
+	var material := _opaque(&"gold", Color(1.0, 0.70, 0.27), 0.26, 0.85)
+	# 暗い店内では、映る物の無い向きの金が真っ黒に落ちる。わずかに自発光させて地の色を残す。
+	material.emission_enabled = true
+	material.emission = Color(1.0, 0.52, 0.12)
+	material.emission_energy_multiplier = 0.05
+	return material
 
 
 ## 投入口や蹴込みの金物。
@@ -52,7 +52,7 @@ static func chrome() -> StandardMaterial3D:
 
 ## 画面のまわりの地。印刷パネルの紫の濃いところと揃える。
 static func backdrop() -> StandardMaterial3D:
-	return _opaque(&"backdrop", Color(0.13, 0.03, 0.22), 0.30, 0.2)
+	return _opaque(&"backdrop", Color(0.22, 0.06, 0.38), 0.30, 0.1)
 
 
 ## 台内の天井の内照パネル。鏡面の内壁とメダルに映り込む白い面で、これが無いと金物が黒く沈む。
@@ -142,11 +142,6 @@ static func glass() -> StandardMaterial3D:
 	material.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 	_cache[key] = material
 	return material
-
-
-## マーキーの発光面。店内で最初に目に入る色。
-static func marquee_glow() -> StandardMaterial3D:
-	return _emissive(&"marquee_glow", Color(0.95, 0.36, 0.18), 2.6)
 
 
 ## 台の縁を走るラインライト。

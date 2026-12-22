@@ -482,14 +482,17 @@ const STATION_COUNT_4 := 4
 const STATION_COUNT_6 := 6
 const DEFAULT_STATION_COUNT := STATION_COUNT_4
 
-## 中央塔の高さ。席の外装(HEADER_Y_TOP)より上に出る部分が看板になる。
-## 塔の高さ。冠の頂点で店の床から 2660mm ＝ 天井(3160mm)まであと 500mm。
-## 席の天板(1700mm)より 1m 近く高く、店内のどこからでも見える。
-const TOWER_SHAFT_Y_TOP := 12.0
-const TOWER_CROWN_Y_TOP := 17.0
-## 発光帯は席の天板(GLASS_Y_TOP)より上に置く。下げると台に隠れる。
+## 中央塔。下から、抽選盤の帯・台名の胴・冠。席の看板(PusherDressSpec.MARQUEE_Y_TOP)より上に出す。
+## 冠の頂点で店の床から 2660mm ＝ 天井(3160mm)まであと 500mm。
 const TOWER_BAND_Y_BOTTOM := 8.2
-const TOWER_BAND_Y_TOP := 10.8
+const TOWER_BAND_Y_TOP := 10.6
+const TOWER_DRUM_Y_BOTTOM := 11.6
+const TOWER_DRUM_Y_TOP := 15.8
+const TOWER_CROWN_Y_TOP := 17.0
+## 太さ。中央に空く角形の内接半径(station_apothem)に対する割合。
+## 胴は席の上へ張り出す。実機の看板も席の頭上にかぶさっている。
+const TOWER_BAND_WIDTH := 1.0
+const TOWER_DRUM_WIDTH := 1.45
 ## 冠の上に載せる金のメダルの飾り(PropModels.TOWER_TOPPER)の高さ。350mm。
 ## 天井の蛍光灯の下に収める。
 const TOWER_TOPPER_HEIGHT := 3.5
