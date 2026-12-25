@@ -28,3 +28,10 @@ func test_tower_has_no_collision() -> void:
 	var holder: Node3D = auto_free(Node3D.new())
 	PusherTower.build(holder, PusherSpec.DEFAULT_STATION_COUNT)
 	assert_array(holder.find_children("*", "CollisionObject3D", true, false)).is_empty()
+
+
+func test_no_part_floats() -> void:
+	var holder: Node3D = auto_free(Node3D.new())
+	add_child(holder)
+	PusherTower.build(holder, PusherSpec.DEFAULT_STATION_COUNT, false)
+	assert_array(SupportCheck.floating(holder, holder.get_node("Tower/TowerCore"))).is_empty()

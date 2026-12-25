@@ -34,7 +34,7 @@
 ## 筐体の印刷パネル
 
 `arcade/assets/textures/cabinet/` の画像は、このプロジェクトのために SVG で描いて書き出したもの(2026-12-25 に全面差し替え)。
-PNG のアルファは透明度ではなく箔の強さ(`LightPalette.foil`)。`disc.png` `lattice.png` `arrow.png` だけは普通の透明度。
+PNG のアルファは透明度ではなく箔の強さ(`LightPalette.foil`)。`lattice.png` `arrow.png` だけは普通の透明度。
 `arcade/assets/textures/metal/` は無塗装の金属の擦り目・打ち出し・丸穴。どれも計算で作った。
 `arcade/assets/textures/medal/` のメダルの刻印も自作(架空の図柄)。
 文字は Dela Gothic One(メダルプッシャー)と Bungee(MEDAL PUSHER)。どちらも SIL Open Font License 1.1。

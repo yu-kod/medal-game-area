@@ -54,6 +54,21 @@ static func amber_lens() -> StandardMaterial3D:
 	return _lit(&"amber_lens", Color(1.0, 0.46, 0.14), 2.0)
 
 
+## 裏から照らした乳白の樹脂板。warm で隣り合う区画の色を変える。
+static func milk(warm: bool) -> StandardMaterial3D:
+	if warm:
+		return _lit(&"milk_warm", Color(1.0, 0.80, 0.52), 0.16)
+	return _lit(&"milk", Color(0.94, 0.95, 1.0), 0.16)
+
+
+static func red_led() -> StandardMaterial3D:
+	return _lit(&"red_led", Color(1.0, 0.08, 0.06), 3.2)
+
+
+static func blue_led() -> StandardMaterial3D:
+	return _lit(&"blue_led", Color(0.10, 0.40, 1.0), 3.2)
+
+
 static func _pressed(pattern: StringName, albedo: Color, roughness: float) -> StandardMaterial3D:
 	if not _cache.has(pattern):
 		var material := SurfacePalette.chrome().duplicate() as StandardMaterial3D

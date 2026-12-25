@@ -45,3 +45,12 @@ func test_each_seat_pushes_at_its_own_cycle() -> void:
 	add_child(island)
 	island.move_to_seat(1)
 	assert_float(island.player_station().plate.cycle_sec).is_equal(PusherSpec.seat_cycle_sec(1))
+
+
+func test_moving_parts_are_not_merged_into_the_island() -> void:
+	# 塔の部品をまとめるときに席まで巻き込むと、プッシャー盤が止まって見える。
+	var island: PusherIsland = auto_free(PusherIsland.new())
+	add_child(island)
+	for station in island.stations:
+		var visuals := station.plate.find_children("*", "MeshInstance3D", true, false)
+		assert_int(visuals.size()).is_greater(0)
