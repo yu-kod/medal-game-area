@@ -61,30 +61,11 @@ func test_benches_hide_the_out_chutes() -> void:
 
 func test_no_part_floats() -> void:
 	# 実物は全部の部品が、ほかの部品を伝って床まで支えられている。
-	# 外接箱どうしが触れているかで見るので、斜めの部品には甘い。
 	var holder := _dressed()
 	PusherField.build(holder, false)
 	PusherShell.build(holder, false)
 	holder.add_child(RouletteScreen.create(false))
-	var boxes := {}
-	for node in holder.find_children("*", "MeshInstance3D", true, false):
-		var visual := node as MeshInstance3D
-		boxes[visual] = (visual.global_transform * visual.get_aabb()).grow(0.02)
-	var body := holder.get_node("BodyBack")
-	var reached := {body: true}
-	var queue := [body]
-	while not queue.is_empty():
-		var here: AABB = boxes[queue.pop_back()]
-		for other: Node in boxes:
-			if not reached.has(other) and here.intersects(boxes[other]):
-				reached[other] = true
-				queue.append(other)
-	for node: Node in boxes:
-		(
-			assert_bool(reached.has(node))
-			. override_failure_message("%s がどこにも留まっていない" % holder.get_path_to(node))
-			. is_true()
-		)
+	assert_array(SupportCheck.floating(holder, holder.get_node("BodyBack"))).is_empty()
 
 
 func test_console_leaves_the_tray_open() -> void:

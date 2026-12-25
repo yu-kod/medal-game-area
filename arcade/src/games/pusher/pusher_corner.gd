@@ -5,13 +5,13 @@ extends RefCounted
 ##
 ## 実機の島は、席が離れて立つ箱ではなく、ひと続きの多角形の機械に見える。
 ## 角はガラスの中に大きな円い抽選盤が光っている場所で、看板も途切れずに回る。
-## 盤は飾りで回らない。数字も書かない(存在しない抽選の情報になる)。
+## 盤そのものは PusherDisc。
 
-const ART_DISC := "res://assets/textures/cabinet/disc.png"
 const ART_FRONT := "res://assets/textures/cabinet/side.png"
 
 
-static func build(parent: Node3D, station_count: int) -> void:
+## merge を切ると、部品を結合せずに残す(テストが 1 つずつ調べる)。
+static func build(parent: Node3D, station_count: int, merge := true) -> void:
 	for index in station_count:
 		var ends := edge(index, station_count)
 		var corner := Node3D.new()
@@ -20,8 +20,9 @@ static func build(parent: Node3D, station_count: int) -> void:
 		# 自分の座標では +z が外、x が隣り合う席を結ぶ向き。
 		corner.transform = Transform3D(Basis(Vector3.UP, atan2(middle.x, middle.z)), middle)
 		parent.add_child(corner)
-		_build_corner(corner, ends[0].distance_to(ends[1]) * 0.5)
-		MeshMerge.bake(corner)
+		_build_corner(corner, ends[0].distance_to(ends[1]) * 0.5, station_count)
+		if merge:
+			MeshMerge.bake(corner)
 
 
 ## index 番の席と次の席のあいだに渡す線の両端。どちらも席の側面の上にある。
@@ -38,7 +39,7 @@ static func edge(index: int, count: int) -> PackedVector3Array:
 	)
 
 
-static func _build_corner(corner: Node3D, half: float) -> void:
+static func _build_corner(corner: Node3D, half: float, count: int) -> void:
 	var shell := SurfacePalette.cabinet_frame()
 	var bottom := PusherSpec.CABINET_Y_BOTTOM
 	var ledge := PusherSpec.GLASS_Y_BOTTOM
@@ -51,13 +52,40 @@ static func _build_corner(corner: Node3D, half: float) -> void:
 		Vector3(half, ledge + 0.2, 0.25),
 		SurfacePalette.chrome()
 	)
-	# 奥を閉じる黒い面。無いと、向こう側の席の裏まで素通しになる。
-	var depth := half * 0.92
+	# 奥は両脇の席の側面が寄って狭まる。床の板と、突き当たりの黒い板で閉じる。
+	var narrow := tan(PI / count)
+	var depth := half / narrow - 0.5
+	var tip := half - depth * narrow
+	var deck := (
+		PropBuilder
+		. decor_mesh(
+			corner,
+			"Deck",
+			(
+				SheetMetal
+				. cut_plate(
+					PackedVector2Array(
+						[
+							Vector2(-half, -0.1),
+							Vector2(-tip, -depth),
+							Vector2(tip, -depth),
+							Vector2(half, -0.1),
+						]
+					),
+					PusherDressSpec.SHEET
+				)
+			),
+			Vector3(0.0, ledge + 0.19, 0.0),
+			SurfacePalette.steel()
+		)
+	)
+	# 板の y を奥行きに向ける。
+	deck.rotation.x = PI * 0.5
 	_slab(
 		corner,
 		"Back",
-		Vector3(-half * 0.6, ledge, -depth - 0.1),
-		Vector3(half * 0.6, glass_top + 1.5, -depth),
+		Vector3(-tip, ledge, -depth - 0.1),
+		Vector3(tip, glass_top, -depth),
 		SurfacePalette.backdrop()
 	)
 	var art_half := half * 0.78
@@ -86,45 +114,12 @@ static func _build_corner(corner: Node3D, half: float) -> void:
 		Vector3(0.0, (glass_top + ledge) * 0.5, -0.05),
 		SurfacePalette.glass()
 	)
-	_build_disc(corner, half)
+	PusherDisc.build(corner, PusherDisc.fit_radius(half, count), 1.9, ledge + 0.2)
 	PusherDress.build_marquee_panel(
 		corner,
 		half,
 		-0.2,
 		LightPalette.ice(PusherDress.FROST, PusherDress.ICE, 1.1, Vector2(70.0, 20.0), 1.0)
-	)
-
-
-## 円い抽選盤。客のほうへ起こして、縁を光の輪で囲む。
-static func _build_disc(corner: Node3D, half: float) -> void:
-	var radius := half * 0.52
-	var disc := Node3D.new()
-	disc.name = "Disc"
-	disc.position = Vector3(0.0, 2.5, -half * 0.45)
-	disc.rotation.x = -0.75
-	corner.add_child(disc)
-	var face := QuadMesh.new()
-	face.size = Vector2.ONE * radius * 2.0
-	PropBuilder.decor_mesh(
-		disc, "Face", face, Vector3(0.0, 0.0, 0.03), SurfacePalette.cutout(ART_DISC, 0.7)
-	)
-	var ring := PackedVector3Array()
-	for i in 49:
-		var angle := TAU * i / 48
-		ring.append(Vector3(cos(angle), sin(angle), 0.0) * (radius + 0.08))
-	PropBuilder.decor_mesh(
-		disc,
-		"Ring",
-		TubeMesh.mesh(ring, 0.12),
-		Vector3.ZERO,
-		LightPalette.ice(PusherDress.FROST, PusherDress.ICE, 1.6, Vector2(26.0, 4.2), 120.0)
-	)
-	var stem := CylinderMesh.new()
-	stem.top_radius = radius * 0.3
-	stem.bottom_radius = radius * 0.55
-	stem.height = 3.0
-	PropBuilder.decor_mesh(
-		corner, "Stem", stem, disc.position + Vector3(0.0, -1.7, -0.5), SurfacePalette.chrome()
 	)
 
 
