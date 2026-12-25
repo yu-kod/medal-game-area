@@ -35,10 +35,14 @@ static func build(parent: Node3D) -> void:
 	environment.ssao_intensity = 2.4
 	environment.ssao_power = 1.8
 
-	# 画面空間反射は切ってある。盤面が金属メダルで埋まると、メダル同士が
-	# 互いの反射を足し合わせて中央が白く飽和する。負荷も重い。
-	# 金属感は反射プローブ(add_reflection_probe)のほうで出す。
-	environment.ssr_enabled = false
+	# 画面空間反射。磨いた側壁にメダルが映り込むのは、これでしか出せない。
+	# 以前はメダルが映し合って中央が白く飛ぶので切っていた。メダルの粗さを上げ、
+	# 灯りを弱めた今は飛ばない。描画が重い機械では、まずここを切る。
+	environment.ssr_enabled = true
+	environment.ssr_max_steps = 48
+	environment.ssr_fade_in = 0.1
+	environment.ssr_fade_out = 2.0
+	environment.ssr_depth_tolerance = 0.3
 
 	environment.tonemap_mode = Environment.TONE_MAPPER_ACES
 	# 白とみなす明るさ。低いとハイライトがすぐ飽和して階調が消える。
@@ -70,6 +74,7 @@ static func add_reflection_probe(
 	# 台も部屋も動かないので 1 度焼けば足りる。
 	probe.update_mode = ReflectionProbe.UPDATE_ONCE
 	probe.interior = true
+	probe.box_projection = true
 	probe.ambient_mode = ReflectionProbe.AMBIENT_COLOR
 	probe.ambient_color = Color(0.10, 0.07, 0.10)
 	probe.ambient_color_energy = 0.5

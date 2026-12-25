@@ -32,7 +32,9 @@ static func static_box(
 	collision.shape = box
 	body.add_child(collision)
 
-	body.add_child(_mesh_instance(size, material))
+	# 素材なしは当たり判定だけ。見た目は板金で別に張る。
+	if material != null:
+		body.add_child(_mesh_instance(size, material))
 	parent.add_child(body)
 	return body
 
@@ -70,6 +72,54 @@ static func decor_rounded(
 	return decor_mesh(
 		parent, node_name, RoundedBox.mesh(box.size, radius), box.get_center(), material
 	)
+
+
+## ねじの頭。points に、normal の向きへ頭を出して並べる。1 つのメッシュにまとまる。
+static func bolts(
+	parent: Node3D, label: String, points: PackedVector3Array, normal: Vector3, radius := 0.04
+) -> MeshInstance3D:
+	var turn := Basis(Quaternion(Vector3.UP, normal.normalized()))
+	var tool := SurfaceTool.new()
+	for part: Array in [
+		# 半径の倍率(下、上)、高さ、中心の高さ、角の数。丸い頭と、六角の口。
+		[1.0, 0.62, 0.45, 0.22, 12],
+		[0.52, 0.26, 0.16, 0.50, 6],
+	]:
+		var piece := CylinderMesh.new()
+		piece.bottom_radius = radius * part[0]
+		piece.top_radius = radius * part[1]
+		piece.height = radius * part[2]
+		piece.radial_segments = part[4]
+		piece.rings = 1
+		piece.cap_bottom = false
+		for point in points:
+			tool.append_from(piece, 0, Transform3D(turn, point + turn.y * radius * float(part[3])))
+	return decor_mesh(parent, label, tool.commit(), Vector3.ZERO, PartPalette.bolt())
+
+
+## 透明板の裏に刷った印刷を、四隅のねじで留めた物。手前(+z)を向く。
+static func bolted_print(
+	parent: Node3D, label: String, half: Vector2, center: Vector3, face: Material
+) -> void:
+	var thickness := 0.04
+	var plate := SheetMetal.cut_plate(SheetMetal.rect(half, 0.05), thickness)
+	plate.surface_set_material(0, face)
+	plate.surface_set_material(1, PartPalette.acrylic_edge())
+	decor_mesh(parent, label, plate, center + Vector3(0.0, 0.0, thickness * 0.5), null)
+	bolts(
+		parent,
+		label + "Bolts",
+		corners(half - Vector2.ONE * 0.09, center + Vector3(0.0, 0.0, thickness)),
+		Vector3.BACK
+	)
+
+
+## xy 平面の四隅。
+static func corners(half: Vector2, center := Vector3.ZERO) -> PackedVector3Array:
+	var out := PackedVector3Array()
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		out.append(center + Vector3(corner.x * half.x, corner.y * half.y, 0.0))
+	return out
 
 
 ## 金の額に入った印刷パネル。face は印刷の素材。手前(+z)を向く。

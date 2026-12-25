@@ -34,7 +34,7 @@ static func build(parent: Node3D, station_count: int) -> void:
 		Vector2(band, band),
 		PusherSpec.TOWER_BAND_Y_BOTTOM,
 		PusherSpec.TOWER_BAND_Y_TOP,
-		LightPalette.ice(PusherDress.VIOLET, PusherDress.BLUE, 1.6, Vector2(150.0, 34.0), 0.5)
+		LightPalette.ice(PusherDress.ICE, PusherDress.CYAN, 1.3, Vector2(150.0, 34.0), 0.5)
 	)
 	_rim(parent, "BandRimBottom", band, PusherSpec.TOWER_BAND_Y_BOTTOM)
 	_rim(parent, "BandRimTop", band, PusherSpec.TOWER_BAND_Y_TOP)

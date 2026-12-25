@@ -75,7 +75,7 @@ static func _build_tray(parent: Node3D) -> void:
 			PusherSpec.TRAY_FLOOR_Y + PusherSpec.TRAY_LIP_HEIGHT * 0.5,
 			PusherSpec.TRAY_Z_FRONT + PusherSpec.TRAY_WALL_THICKNESS * 0.5
 		),
-		SurfacePalette.cabinet_frame(),
+		SurfacePalette.chrome(),
 		ContactMaterials.steel()
 	)
 
@@ -96,7 +96,7 @@ static func _build_tray(parent: Node3D) -> void:
 				(wall_y_top + wall_y_bottom) * 0.5,
 				wall_z_back + wall_depth * 0.5
 			),
-			SurfacePalette.cabinet_frame(),
+			SurfacePalette.chrome(),
 			ContactMaterials.steel()
 		)
 
@@ -153,7 +153,7 @@ static func _build_house_lights(parent: Node3D, simulated: bool) -> void:
 		# 減衰の指数。小さいほど中心と縁の差が減る。大きいと山の中央だけ白く飛ぶ。
 		lamp.spot_angle_attenuation = 0.25
 		# 真上からの鏡面反射を抑える。残すとメダルの表が一斉に光り、銀が白い紙に見える。
-		lamp.light_specular = 0.35
+		lamp.light_specular = 0.12
 		lamp.shadow_enabled = entry[3]
 		lamp.shadow_bias = 0.02
 		parent.add_child(lamp)

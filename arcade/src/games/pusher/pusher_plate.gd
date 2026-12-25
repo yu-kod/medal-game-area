@@ -11,7 +11,8 @@ signal stroke_started(front_z: float)
 ## 最前進に達したフレーム。機構の駆動音を鳴らす合図。
 signal stroke_reversed
 
-const ART_FRONT := "res://assets/textures/cabinet/checker.jpg"
+## 折り曲げた板の厚み。実物で 3mm。
+const SHEET := 0.03
 
 var running := true
 ## 1 往復の秒数。席ごとに少し違う(PusherSpec.seat_cycle_sec)。
@@ -43,34 +44,64 @@ static func create() -> PusherPlate:
 	collision.shape = box
 	plate.add_child(collision)
 
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	var visual := MeshInstance3D.new()
-	visual.name = "Body"
-	visual.mesh = mesh
-	visual.material_override = SurfacePalette.pusher_plate()
-	plate.add_child(visual)
+	# 箱ではなく、上面から前面へ折り下げた 1 枚の板。中は空で、実機と同じ作り。
+	var half := size.z * 0.5
+	var top := size.y * 0.5 - SHEET * 0.5
+	var profile := PackedVector2Array(
+		[Vector2(-half, top), Vector2(half - SHEET * 0.5, top), Vector2(half - SHEET * 0.5, -top)]
+	)
+	var visual := PropBuilder.decor_mesh(
+		plate,
+		"Body",
+		SheetMetal.folded(profile, size.x, SHEET, 0.045),
+		Vector3.ZERO,
+		SurfacePalette.pusher_plate()
+	)
+	visual.rotation.y = -PI * 0.5
 
 	_dress_front(plate, size)
 	return plate
 
 
-## 前面の飾り枠。ここが動いているかどうかが台の生死の指標なので、いちばん目立つ面にする。
+## 前面。打ち出しの板をねじで留め、その間に丸いランプを 3 つ埋める。
 ##
-## 実機はここに抽選の口が 3 つ並ぶ。この台の口は床の穴(CHUCKER_*)なので、
-## 穴に見えるが入らない物を作らないよう、並べるのは印刷の光る輪にして、
-## 中央だけに START の印を付ける。
+## 実機はここに抽選の口が 3 つ並ぶが、この台の口は床の穴(CHUCKER_*)。
+## 入らない穴を描くと嘘になるので、穴ではなくランプにする。
 static func _dress_front(plate: Node3D, size: Vector3) -> void:
 	var front := size.z * 0.5
-	var quad := QuadMesh.new()
-	quad.size = Vector2(size.x, size.y)
+	var half := Vector2(size.x * 0.5 - 0.12, 0.15)
 	PropBuilder.decor_mesh(
 		plate,
-		"FrontArt",
-		quad,
-		Vector3(0.0, 0.0, front + 0.003),
-		SurfacePalette.art(ART_FRONT, 0.7)
+		"FrontPlate",
+		SheetMetal.cut_plate(SheetMetal.rect(half, 0.04), 0.02),
+		Vector3(0.0, -0.02, front + 0.008),
+		PartPalette.dimpled()
 	)
+	var points := PackedVector3Array()
+	for x: float in [-1.0, -0.5, 0.0, 0.5, 1.0]:
+		if x != 0.0:
+			points.append(Vector3(x * (half.x - 0.07), 0.09, front + 0.018))
+		if absf(x) != 0.5:
+			points.append(Vector3(x * (half.x - 0.07), -0.13, front + 0.018))
+	PropBuilder.bolts(plate, "FrontBolts", points, Vector3.BACK, 0.03)
+	for x: float in [-1.05, 0.0, 1.05]:
+		for part: Array in [
+			["Ring", 0.115, 0.016, PartPalette.bolt()],
+			["Lamp", 0.088, 0.024, PartPalette.amber_lens()]
+		]:
+			var disc := CylinderMesh.new()
+			disc.bottom_radius = part[1]
+			disc.top_radius = float(part[1]) * 0.9
+			disc.height = part[2]
+			disc.radial_segments = 24
+			var visual := PropBuilder.decor_mesh(
+				plate,
+				"%s%d" % [part[0], int(x * 100.0)],
+				disc,
+				Vector3(x, -0.02, front + 0.018 + float(part[2]) * 0.5),
+				part[3]
+			)
+			visual.rotation.x = PI * 0.5
 
 
 func _ready() -> void:

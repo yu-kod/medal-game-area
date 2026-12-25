@@ -17,6 +17,8 @@ extends RefCounted
 
 const FLOOR_THICKNESS := 0.4
 const WALL_THICKNESS := 0.2
+## 側壁に張る鏡面の板。実物で 2mm。
+const SHEET := 0.02
 
 
 ## simulated が false の席は剛体メダルを持たないので、
@@ -646,11 +648,16 @@ static func _add_slab(
 	var height := y_top - y_bottom
 	if depth <= 0.001 or height <= 0.001:
 		return
-	PropBuilder.static_box(
+	var center := Vector3(x_center, y_bottom + height * 0.5, z_start + depth * 0.5)
+	PropBuilder.static_box(parent, node_name, Vector3(x_size, height, depth), center, null)
+	# 見えるのは内側に張った薄い板。箱のまま描くと、厚さ 20mm の塊が立っているように見える。
+	var side := signf(x_center)
+	var inner := x_center - side * x_size * 0.5
+	PropBuilder.decor_box(
 		parent,
-		node_name,
-		Vector3(x_size, height, depth),
-		Vector3(x_center, y_bottom + height * 0.5, z_start + depth * 0.5),
+		node_name + "Sheet",
+		Vector3(SHEET, height, depth),
+		Vector3(inner + side * SHEET * 0.5, center.y, center.z),
 		material
 	)
 

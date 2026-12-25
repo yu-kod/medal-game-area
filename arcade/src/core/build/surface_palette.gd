@@ -10,6 +10,8 @@ extends RefCounted
 ## 生成のたびに新しい Material を作るとドローコールが分かれる。名前で使い回す。
 static var _cache := {}
 
+const METAL := "res://assets/textures/metal/"
+
 const LED_CHASE_CODE := """
 shader_type spatial;
 render_mode unshaded, shadows_disabled;
@@ -36,9 +38,9 @@ static func gold() -> StandardMaterial3D:
 	return material
 
 
-## 投入口や受け皿まわりの金物。
+## 無塗装のステンレス、ヘアライン仕上げ。操作台や柱など、手の触れる板金はこれ。
 static func chrome() -> StandardMaterial3D:
-	return _opaque(&"chrome", Color(0.80, 0.81, 0.84), 0.30, 0.9)
+	return _metal(&"chrome", Color(0.74, 0.73, 0.71), "hairline", 1.0)
 
 
 ## 画面のまわりと機械室の地。光る部品を浮かせるための、ほぼ黒。
@@ -86,13 +88,15 @@ static func backlit(path: String) -> StandardMaterial3D:
 	return _cache[key]
 
 
-## 抜き型の印刷(PNG の透明な所は抜ける)。
-static func cutout(path: String, glow: float) -> StandardMaterial3D:
-	var key := StringName("cut:%s" % path)
+## 抜き型の印刷(PNG の透明な所は抜ける)。flip で左右を返す。
+static func cutout(path: String, glow: float, flip := false) -> StandardMaterial3D:
+	var key := StringName("cut:%s%s" % [path, flip])
 	if not _cache.has(key):
 		var material := art(path, glow).duplicate() as StandardMaterial3D
 		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 		material.alpha_scissor_threshold = 0.4
+		if flip:
+			material.uv1_scale.x = -1.0
 		material.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE
 		material.cull_mode = BaseMaterial3D.CULL_DISABLED
 		_cache[key] = material
@@ -117,27 +121,26 @@ static func cabinet_frame() -> StandardMaterial3D:
 	return _opaque(&"cabinet_frame", Color(0.14, 0.14, 0.16), 0.55, 0.7)
 
 
-## フィールドの床。磨いた暗い金属。銀のメダルとの明度差で山の形を読ませる。
+## フィールドの床。メダルに擦られて曇ったステンレス。
 static func playfield() -> StandardMaterial3D:
-	return _opaque(&"playfield", Color(0.13, 0.135, 0.15), 0.34, 0.75)
+	return _metal(&"playfield", Color(0.36, 0.355, 0.35), "hairline", 1.0)
 
 
-## プッシャー盤の上面。フィールドよりわずかに暗くして境目を見せる。
+## プッシャー盤。無塗装のステンレスで、フィールドより明るい。
 static func pusher_plate() -> StandardMaterial3D:
-	return _opaque(&"pusher_plate", Color(0.17, 0.17, 0.19), 0.30, 0.8)
+	return _metal(&"pusher_plate", Color(0.66, 0.65, 0.63), "hairline", 0.9)
 
 
-## 側壁・後壁。実機の台の中と同じ、磨いたステンレス。
-## 粗さを 0 近くまで下げると映り込む物が無い暗い店内では黒く沈むので、少し曇らせる。
+## 側壁・後壁。鏡面に磨いたステンレス。メダルが映り込む。擦り傷は粗さの絵が持つ。
 static func inner_wall() -> StandardMaterial3D:
-	return _opaque(&"inner_wall", Color(0.56, 0.55, 0.60), 0.28, 0.85)
+	return _metal(&"inner_wall", Color(0.76, 0.75, 0.73), "mirror", 1.0)
 
 
 ## 払い出しシュートと受け皿。使い込まれたステンレス。
 ## 鏡面にすると台内の照明を拾って白い塊になる。実機のシュートも
 ## メダルに擦られて曇っているので、粗さを上げるほうが正しい。
 static func steel() -> StandardMaterial3D:
-	return _opaque(&"steel", Color(0.30, 0.31, 0.34), 0.42, 0.85)
+	return _metal(&"steel", Color(0.52, 0.51, 0.49), "hairline", 1.15)
 
 
 ## 前面ガラス。映り込みのために少しだけ着色する。
@@ -178,6 +181,24 @@ static func segment_off() -> StandardMaterial3D:
 ## 7 セグ表示の点灯セグメント。赤 LED。
 static func segment_on() -> StandardMaterial3D:
 	return _emissive(&"segment_on", Color(1.00, 0.16, 0.08), 5.0)
+
+
+## 無塗装の金属。模様は 3 方向から貼るので、箱にも曲げ板にも UV なしで載る。1 枚が 100mm 四方。
+static func _metal(
+	key: StringName, albedo: Color, finish: String, roughness: float
+) -> StandardMaterial3D:
+	if _cache.has(key):
+		return _cache[key]
+	var material := _opaque(key, albedo, roughness, 0.82)
+	material.uv1_triplanar = true
+	material.uv1_triplanar_sharpness = 8.0
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	material.roughness_texture = load(METAL + finish + "_rough.jpg")
+	if finish == "hairline":
+		material.normal_enabled = true
+		material.normal_texture = load(METAL + "hairline_normal.png")
+		material.normal_scale = 0.6
+	return material
 
 
 static func _opaque(
