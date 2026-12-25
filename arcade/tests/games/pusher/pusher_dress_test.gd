@@ -31,6 +31,8 @@ func test_nothing_reaches_into_the_playfield() -> void:
 			limit * 2.0, PusherSpec.WALL_TOP_Y, PusherSpec.GLASS_Z - PusherSpec.DECK_Z_FRONT - 0.10
 		)
 	)
+	# 側壁を留めるねじの頭(2mm)だけは出てよい。
+	field = field.grow(-0.02)
 	for node in _dressed().find_children("*", "GeometryInstance3D", true, false):
 		var visual := node as GeometryInstance3D
 		var box := visual.global_transform * visual.get_aabb()
@@ -41,28 +43,48 @@ func test_nothing_reaches_into_the_playfield() -> void:
 		)
 
 
-func test_side_panels_hide_the_out_chutes() -> void:
-	# 横穴の回収路は店の都合の場所で、客からは見えない。斜めのパネルで蓋をする。
+func test_benches_hide_the_out_chutes() -> void:
+	# 横穴の回収路は店の都合の場所で、客からは見えない。脇の台で蓋をする。
 	var chute_outer := (
 		PusherSpec.LOWER_HALF_WIDTH
 		+ PusherField.WALL_THICKNESS * 2.0
 		+ PusherSpec.OUT_CHUTE_HALF_WIDTH * 2.0
 	)
-	for side in [-1.0, 1.0]:
-		var panel := PusherDressSpec.side_panel(side)
-		assert_float(absf(panel[1].x)).is_less_equal(PusherSpec.WALL_X_INNER + 0.22)
-		for corner in panel:
-			assert_float(corner.y).is_greater_equal(PusherSpec.WALL_TOP_Y)
-			assert_float(absf(corner.x)).is_less(PusherSpec.CABINET_HALF_WIDTH)
-		assert_float(absf(panel[2].x)).is_greater_equal(chute_outer)
+	for side: float in [-1.0, 1.0]:
+		var bench := PusherDressSpec.bench_profile(side)
+		assert_float(absf(bench[1].x)).is_between(
+			PusherSpec.WALL_X_INNER, PusherSpec.WALL_X_INNER + PusherField.WALL_THICKNESS
+		)
+		assert_float(absf(bench[-1].x)).is_between(chute_outer, PusherSpec.CABINET_HALF_WIDTH)
+		assert_float(bench[1].y).is_greater_equal(PusherSpec.WALL_TOP_Y)
 
 
-func test_light_tubes_stay_outside_the_side_walls() -> void:
-	for side in [-1.0, 1.0]:
-		for point in PusherDressSpec.side_tube(side):
-			assert_float(absf(point.x) - PusherDressSpec.TUBE_RADIUS).is_greater(
-				PusherSpec.FIELD_HALF_WIDTH
-			)
+func test_no_part_floats() -> void:
+	# 実物は全部の部品が、ほかの部品を伝って床まで支えられている。
+	# 外接箱どうしが触れているかで見るので、斜めの部品には甘い。
+	var holder := _dressed()
+	PusherField.build(holder, false)
+	PusherShell.build(holder, false)
+	holder.add_child(RouletteScreen.create(false))
+	var boxes := {}
+	for node in holder.find_children("*", "MeshInstance3D", true, false):
+		var visual := node as MeshInstance3D
+		boxes[visual] = (visual.global_transform * visual.get_aabb()).grow(0.02)
+	var body := holder.get_node("BodyBack")
+	var reached := {body: true}
+	var queue := [body]
+	while not queue.is_empty():
+		var here: AABB = boxes[queue.pop_back()]
+		for other: Node in boxes:
+			if not reached.has(other) and here.intersects(boxes[other]):
+				reached[other] = true
+				queue.append(other)
+	for node: Node in boxes:
+		(
+			assert_bool(reached.has(node))
+			. override_failure_message("%s がどこにも留まっていない" % holder.get_path_to(node))
+			. is_true()
+		)
 
 
 func test_console_leaves_the_tray_open() -> void:

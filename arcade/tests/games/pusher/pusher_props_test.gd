@@ -93,4 +93,5 @@ func test_inner_walls_are_polished_stainless() -> void:
 	# 実機の台の中は鏡面のステンレス。黒い壁だと箱の中を覗いているようになる。
 	var wall := SurfacePalette.inner_wall()
 	assert_float(wall.metallic).is_greater_equal(0.8)
-	assert_float(wall.roughness).is_less_equal(0.3)
+	# 粗さは擦り傷の絵が持つ。
+	assert_object(wall.roughness_texture).is_not_null()

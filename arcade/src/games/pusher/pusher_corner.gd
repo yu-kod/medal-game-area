@@ -21,6 +21,7 @@ static func build(parent: Node3D, station_count: int) -> void:
 		corner.transform = Transform3D(Basis(Vector3.UP, atan2(middle.x, middle.z)), middle)
 		parent.add_child(corner)
 		_build_corner(corner, ends[0].distance_to(ends[1]) * 0.5)
+		MeshMerge.bake(corner)
 
 
 ## index 番の席と次の席のあいだに渡す線の両端。どちらも席の側面の上にある。
@@ -59,26 +60,25 @@ static func _build_corner(corner: Node3D, half: float) -> void:
 		Vector3(half * 0.6, glass_top + 1.5, -depth),
 		SurfacePalette.backdrop()
 	)
-	var line := QuadMesh.new()
-	line.size = Vector2(half * 2.0 - 0.1, 0.08)
-	PropBuilder.decor_mesh(
-		corner,
-		"LedgeLight",
-		line,
-		Vector3(0.0, ledge + 0.1, 0.254),
-		LightPalette.ice(PusherDress.CYAN, PusherDress.VIOLET, 2.2, Vector2(150.0, 1.0), 1.0)
-	)
 	var art_half := half * 0.78
 	var middle := (bottom + ledge) * 0.5
-	PropBuilder.framed_art(
+	PropBuilder.bolted_print(
 		corner,
 		"BaseArt",
-		Vector2(-art_half, middle - art_half * 2.0 / 3.0),
-		Vector2(art_half, middle + art_half * 2.0 / 3.0),
-		0.0,
-		LightPalette.foil(ART_FRONT, 0.25, 90.0),
-		0.07
+		Vector2(art_half, art_half * 2.0 / 3.0),
+		Vector3(0.0, middle, 0.0),
+		LightPalette.foil(ART_FRONT, 0.12, 90.0)
 	)
+	# 看板を支える柱。席の柱とは別に、角の両端に立つ。
+	for side: float in [-1.0, 1.0]:
+		var x := side * (half - 0.12)
+		_slab(
+			corner,
+			"Post%s" % ("L" if side < 0.0 else "R"),
+			Vector3(x - 0.12, ledge, -0.2),
+			Vector3(x + 0.12, glass_top, 0.04),
+			SurfacePalette.chrome()
+		)
 	PropBuilder.decor_box(
 		corner,
 		"Glass",
@@ -91,7 +91,7 @@ static func _build_corner(corner: Node3D, half: float) -> void:
 		corner,
 		half,
 		-0.2,
-		LightPalette.ice(PusherDress.CYAN, PusherDress.VIOLET, 1.5, Vector2(70.0, 20.0), 1.0)
+		LightPalette.ice(PusherDress.FROST, PusherDress.ICE, 1.1, Vector2(70.0, 20.0), 1.0)
 	)
 
 
@@ -117,7 +117,7 @@ static func _build_disc(corner: Node3D, half: float) -> void:
 		"Ring",
 		TubeMesh.mesh(ring, 0.12),
 		Vector3.ZERO,
-		LightPalette.ice(PusherDress.ICE, PusherDress.VIOLET, 1.6, Vector2(26.0, 4.2), 120.0)
+		LightPalette.ice(PusherDress.FROST, PusherDress.ICE, 1.6, Vector2(26.0, 4.2), 120.0)
 	)
 	var stem := CylinderMesh.new()
 	stem.top_radius = radius * 0.3

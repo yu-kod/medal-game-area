@@ -157,6 +157,8 @@ func _ready() -> void:
 	PusherField.build(self, simulated)
 	PusherShell.build(self, simulated)
 	PusherDress.build(self, station_index)
+	# ここまでは動かない板とねじ。材質ごとに 1 つへまとめ、描画の回数を減らす。
+	MeshMerge.bake(self)
 	# メダルとステンレスの金属感はこの映り込みで決まる。席ごとに、ガラスの箱の中から写す。
 	SceneEnvironment.add_reflection_probe(
 		self, PusherSpec.PROBE_CENTER, PusherSpec.PROBE_SIZE, PusherSpec.PROBE_EYE
@@ -176,6 +178,7 @@ func _ready() -> void:
 
 	plate = PusherPlate.create()
 	plate.cycle_sec = PusherSpec.seat_cycle_sec(station_index)
+	MeshMerge.bake(plate)
 	add_child(plate)
 
 	rails = EntryRails.create()
