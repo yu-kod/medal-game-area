@@ -77,6 +77,7 @@ func _process(delta: float) -> void:
 			machine.hopper.pending() if machine.hopper != null else 0,
 		]
 	)
+	_label.text += "\n" + machine.mechanism_line()
 	if work_shift != null:
 		_label.text += (
 			"\n現金 %d 円  今日あと %d 円  [W] 働く"

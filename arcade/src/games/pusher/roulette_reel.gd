@@ -78,6 +78,7 @@ var _result := -1
 var _stock := 0
 var _credit := 0
 var _payout_pending := 0
+var _needs_staff := false
 var _pulse := 0.0
 var _rng := RandomNumberGenerator.new()
 
@@ -125,6 +126,10 @@ func set_credit(credit: int) -> void:
 
 func set_payout_pending(count: int) -> void:
 	_payout_pending = count
+
+
+func set_needs_staff(on: bool) -> void:
+	_needs_staff = on
 
 
 ## リーチ中か。左と中が揃っていて、右がまだ回っている状態。
@@ -327,14 +332,14 @@ func _draw_stock(bar: Rect2) -> void:
 			draw_texture_rect(SYMBOL_ART[Symbol.BIG], box, false)
 
 
-## 払い出し中の残り枚数。出し切ったら消える。
+## 払い出し中の残り枚数。出し切ったら消える。機械が止まっている間は係員の呼び出しに替わる。
 func _draw_payout(bar: Rect2) -> void:
-	if _payout_pending <= 0:
+	if _payout_pending <= 0 and not _needs_staff:
 		return
 	var blink := 0.55 + 0.45 * sin(_pulse * 8.0)
 	_text(
 		Vector2(bar.size.x * 0.5 - 170.0, bar.position.y + 78.0),
-		"PAYOUT  %d" % _payout_pending,
+		"CALL STAFF" if _needs_staff else "PAYOUT  %d" % _payout_pending,
 		HORIZONTAL_ALIGNMENT_CENTER,
 		340.0,
 		38,
