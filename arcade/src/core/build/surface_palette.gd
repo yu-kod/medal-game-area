@@ -19,20 +19,11 @@ void vertex() {
 }
 void fragment() {
 	float wave = pow(0.5 + 0.5 * sin(phase - TIME * 5.0), 3.0);
-	vec3 rest = vec3(1.0, 0.55, 0.16) * 1.1;
-	vec3 peak = vec3(1.0, 0.93, 0.78) * 3.6;
+	vec3 rest = vec3(0.30, 0.42, 1.0) * 1.2;
+	vec3 peak = vec3(0.86, 0.93, 1.0) * 3.4;
 	ALBEDO = mix(rest, peak, wave);
 }
 """
-
-
-## 筐体の外装。艶のある白い樹脂。実機の新しい台は白と金が多く、暗い店内でも形が読める。
-static func pearl() -> StandardMaterial3D:
-	var material := _opaque(&"pearl", Color(0.80, 0.78, 0.76), 0.28, 0.0)
-	material.clearcoat_enabled = true
-	material.clearcoat = 0.8
-	material.clearcoat_roughness = 0.08
-	return material
 
 
 ## 金の縁取り。めっきした樹脂。
@@ -45,14 +36,14 @@ static func gold() -> StandardMaterial3D:
 	return material
 
 
-## 投入口や蹴込みの金物。
+## 投入口や受け皿まわりの金物。
 static func chrome() -> StandardMaterial3D:
-	return _opaque(&"chrome", Color(0.86, 0.88, 0.92), 0.14, 1.0)
+	return _opaque(&"chrome", Color(0.80, 0.81, 0.84), 0.30, 0.9)
 
 
-## 画面のまわりの地。印刷パネルの紫の濃いところと揃える。
+## 画面のまわりと機械室の地。光る部品を浮かせるための、ほぼ黒。
 static func backdrop() -> StandardMaterial3D:
-	return _opaque(&"backdrop", Color(0.22, 0.06, 0.38), 0.30, 0.1)
+	return _opaque(&"backdrop", Color(0.022, 0.018, 0.034), 0.35, 0.2)
 
 
 ## 台内の天井の内照パネル。鏡面の内壁とメダルに映り込む白い面で、これが無いと金物が黒く沈む。
@@ -83,6 +74,31 @@ static func art(path: String, glow: float) -> StandardMaterial3D:
 	return material
 
 
+## 裏から照らした透明板の印刷。外の灯りの影響を受けない。
+static func backlit(path: String) -> StandardMaterial3D:
+	var key := StringName("lit:%s" % path)
+	if not _cache.has(key):
+		var material := StandardMaterial3D.new()
+		material.albedo_texture = load(path)
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		_cache[key] = material
+	return _cache[key]
+
+
+## 抜き型の印刷(PNG の透明な所は抜ける)。
+static func cutout(path: String, glow: float) -> StandardMaterial3D:
+	var key := StringName("cut:%s" % path)
+	if not _cache.has(key):
+		var material := art(path, glow).duplicate() as StandardMaterial3D
+		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		material.alpha_scissor_threshold = 0.4
+		material.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE
+		material.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_cache[key] = material
+	return _cache[key]
+
+
 ## 流れる LED。粒の番号ごとに位相をずらし、光の山が列を走る。
 static func led_chase() -> ShaderMaterial:
 	var key := &"led_chase"
@@ -101,28 +117,27 @@ static func cabinet_frame() -> StandardMaterial3D:
 	return _opaque(&"cabinet_frame", Color(0.14, 0.14, 0.16), 0.55, 0.7)
 
 
-## フィールドの床。メダルが金色に見えるよう、明るく彩度の低い面にする。
-## ここを暗くするとメダルとの明度差が消えて山の形が読めなくなる。
+## フィールドの床。磨いた暗い金属。銀のメダルとの明度差で山の形を読ませる。
 static func playfield() -> StandardMaterial3D:
-	return _opaque(&"playfield", Color(0.50, 0.51, 0.55), 0.62, 0.0)
+	return _opaque(&"playfield", Color(0.13, 0.135, 0.15), 0.34, 0.75)
 
 
 ## プッシャー盤の上面。フィールドよりわずかに暗くして境目を見せる。
 static func pusher_plate() -> StandardMaterial3D:
-	return _opaque(&"pusher_plate", Color(0.46, 0.47, 0.51), 0.55, 0.1)
+	return _opaque(&"pusher_plate", Color(0.17, 0.17, 0.19), 0.30, 0.8)
 
 
 ## 側壁・後壁。実機の台の中と同じ、磨いたステンレス。
 ## 粗さを 0 近くまで下げると映り込む物が無い暗い店内では黒く沈むので、少し曇らせる。
 static func inner_wall() -> StandardMaterial3D:
-	return _opaque(&"inner_wall", Color(0.72, 0.74, 0.78), 0.22, 0.9)
+	return _opaque(&"inner_wall", Color(0.56, 0.55, 0.60), 0.28, 0.85)
 
 
 ## 払い出しシュートと受け皿。使い込まれたステンレス。
 ## 鏡面にすると台内の照明を拾って白い塊になる。実機のシュートも
 ## メダルに擦られて曇っているので、粗さを上げるほうが正しい。
 static func steel() -> StandardMaterial3D:
-	return _opaque(&"steel", Color(0.44, 0.46, 0.50), 0.70, 0.45)
+	return _opaque(&"steel", Color(0.30, 0.31, 0.34), 0.42, 0.85)
 
 
 ## 前面ガラス。映り込みのために少しだけ着色する。

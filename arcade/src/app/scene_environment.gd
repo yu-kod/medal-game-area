@@ -15,8 +15,8 @@ static func build(parent: Node3D) -> void:
 	# 空も反射プローブも無い状態で金属を置くと真っ黒に潰れる。
 	# 弱い環境光で下限を作り、質感そのものは反射プローブに任せる。
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = Color(0.17, 0.19, 0.26)
-	environment.ambient_light_energy = 1.05
+	environment.ambient_light_color = Color(0.15, 0.13, 0.20)
+	environment.ambient_light_energy = 0.75
 
 	# 発光面のにじみ。暗い店内の光り物はこれが無いとただの明るい板になる。
 	#
@@ -32,7 +32,7 @@ static func build(parent: Node3D) -> void:
 	# メダルの山にコントラストを付ける。平坦な面が接する場所ほど効く。
 	environment.ssao_enabled = true
 	environment.ssao_radius = 0.35
-	environment.ssao_intensity = 1.6
+	environment.ssao_intensity = 2.4
 	environment.ssao_power = 1.8
 
 	# 画面空間反射は切ってある。盤面が金属メダルで埋まると、メダル同士が
@@ -70,5 +70,7 @@ static func add_reflection_probe(
 	# 台も部屋も動かないので 1 度焼けば足りる。
 	probe.update_mode = ReflectionProbe.UPDATE_ONCE
 	probe.interior = true
-	probe.ambient_mode = ReflectionProbe.AMBIENT_ENVIRONMENT
+	probe.ambient_mode = ReflectionProbe.AMBIENT_COLOR
+	probe.ambient_color = Color(0.10, 0.07, 0.10)
+	probe.ambient_color_energy = 0.5
 	parent.add_child(probe)

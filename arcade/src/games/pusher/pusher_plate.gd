@@ -11,6 +11,8 @@ signal stroke_started(front_z: float)
 ## 最前進に達したフレーム。機構の駆動音を鳴らす合図。
 signal stroke_reversed
 
+const ART_FRONT := "res://assets/textures/cabinet/checker.jpg"
+
 var running := true
 ## 1 往復の秒数。席ごとに少し違う(PusherSpec.seat_cycle_sec)。
 var cycle_sec := PusherSpec.PUSHER_CYCLE_SEC
@@ -49,18 +51,26 @@ static func create() -> PusherPlate:
 	visual.material_override = SurfacePalette.pusher_plate()
 	plate.add_child(visual)
 
-	# 前面だけ別の面として貼る。ここが動いているかどうかが台の生死の指標なので、
-	# 縁が見えないと押し出しが起きているのか止まっているのか判別できない。
-	var lip := BoxMesh.new()
-	lip.size = Vector3(size.x + 0.02, size.y * 0.34, 0.05)
-	var lip_visual := MeshInstance3D.new()
-	lip_visual.name = "FrontLip"
-	lip_visual.mesh = lip
-	lip_visual.material_override = SurfacePalette.cabinet_frame()
-	lip_visual.position = Vector3(0.0, size.y * 0.28, PusherSpec.PUSHER_DEPTH * 0.5)
-	plate.add_child(lip_visual)
-
+	_dress_front(plate, size)
 	return plate
+
+
+## 前面の飾り枠。ここが動いているかどうかが台の生死の指標なので、いちばん目立つ面にする。
+##
+## 実機はここに抽選の口が 3 つ並ぶ。この台の口は床の穴(CHUCKER_*)なので、
+## 穴に見えるが入らない物を作らないよう、並べるのは印刷の光る輪にして、
+## 中央だけに START の印を付ける。
+static func _dress_front(plate: Node3D, size: Vector3) -> void:
+	var front := size.z * 0.5
+	var quad := QuadMesh.new()
+	quad.size = Vector2(size.x, size.y)
+	PropBuilder.decor_mesh(
+		plate,
+		"FrontArt",
+		quad,
+		Vector3(0.0, 0.0, front + 0.003),
+		SurfacePalette.art(ART_FRONT, 0.7)
+	)
 
 
 func _ready() -> void:

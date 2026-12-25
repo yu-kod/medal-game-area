@@ -443,10 +443,10 @@ const APRON_Y_TOP := TRAY_FLOOR_Y - 0.2
 
 # --- 側壁の LED ---
 #
-# 実機は側壁の上端に白い LED の粒が並んでいる。見た目だけで当たり判定は持たない。
+# 側壁の上端に埋めた白い LED の細かい列。見た目だけで当たり判定は持たない。
 
-const WALL_LED_PITCH := 0.25
-const WALL_LED_RADIUS := 0.035
+const WALL_LED_PITCH := 0.12
+const WALL_LED_RADIUS := 0.016
 
 
 ## 両側の壁の上端に、盤の奥から前端まで等間隔に並べた LED の中心。
@@ -467,8 +467,8 @@ static func wall_led_positions() -> PackedVector3Array:
 
 
 ## 前面ガラスの半幅。実機のサテライトは前面のほぼ全部がガラスで、両脇は柱だけ。
-## 盤面(半幅 1.78)より広いぶんには、左右の棚(PusherDressSpec)が見える。
-const GLASS_OPENING_HALF_WIDTH := CABINET_HALF_WIDTH - 0.30
+## 盤面(半幅 1.78)より広いぶんには、左右のパネル(PusherDressSpec)が見える。
+const GLASS_OPENING_HALF_WIDTH := CABINET_HALF_WIDTH - 0.24
 
 # --- 島(マルチステーション) ---
 #
@@ -496,6 +496,9 @@ const TOWER_DRUM_WIDTH := 1.45
 ## 冠の上に載せる金のメダルの飾り(PropModels.TOWER_TOPPER)の高さ。350mm。
 ## 天井の蛍光灯の下に収める。
 const TOWER_TOPPER_HEIGHT := 3.5
+
+## 席と席のあいだの島(PusherCorner)の前面が、席の側面に突き当たる奥行き。
+const CORNER_Z := 0.0
 
 
 ## 島の中心から席の原点までの距離。
@@ -588,14 +591,15 @@ const BACKBOARD_Y_BOTTOM := WALL_TOP_Y
 const BACKBOARD_Y_TOP := GLASS_Y_TOP
 
 const SCREEN_Z := DECK_Z_FRONT + 0.03
-## 席の幅いっぱいの 16:9 のモニター。盤面(半幅 1.78)より広い。
+## 4:3 のモニター。盤面(半幅 1.78)とほぼ同じ幅で、上段のすぐ奥に立つ。
+## 実機の写真(docs/cabinet-look-design.md)で画面の幅は盤の 9 割前後だった。
 ## 保留もクレジットもこの中に出すので、外付けのランプや表示器は要らない。
-const SCREEN_HALF_WIDTH := 2.60
+const SCREEN_HALF_WIDTH := 1.66
 ## 盤面の後壁(WALL_TOP_Y)のすぐ上に据える。
 ## 上限は画角で決まる ── 盤面を見下ろす視界の上端が 5.2 あたりなので、
 ## 画面の上端(SCREEN_Y_TOP)がそれを超えると首を振らないと全部見えない。
-const SCREEN_Y_BOTTOM := 1.95
-const SCREEN_Y_TOP := SCREEN_Y_BOTTOM + SCREEN_HALF_WIDTH * 2.0 * 9.0 / 16.0
+const SCREEN_Y_BOTTOM := 1.74
+const SCREEN_Y_TOP := SCREEN_Y_BOTTOM + SCREEN_HALF_WIDTH * 2.0 * 3.0 / 4.0
 ## 額縁の張り出し。画面より一回り大きい黒枠で、筐体に嵌まっている感じを出す。
 const SCREEN_BEZEL_MARGIN := 0.10
 const SCREEN_BEZEL_DEPTH := 0.14
