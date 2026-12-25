@@ -1,6 +1,10 @@
 class_name MedalGeometry
 extends RefCounted
 
+const TEXTURES := "res://assets/textures/medal/"
+## 描画だけの角数。当たり判定(MedalSpec.SIDES)より細かくして、縁の角ばりを隠す。
+const MESH_SIDES := 28
+
 ## メダル 1 枚ぶんの形状・素材を組み立てる(設計書 4.2)。
 ##
 ## プール全体で 1 つずつを共有するので、生成はプール初期化時の一度だけ。
@@ -23,49 +27,62 @@ static func build_collision_shape() -> ConvexPolygonShape3D:
 
 ## 描画メッシュは実寸の厚み。水増しはコリジョンだけに効かせる。
 ##
-## 形は Tripo で作ったメダル(PropModels.MEDAL)。当たり判定の 16 角柱と同じ
-## 直径・厚み・原点中心に焼き直して返す。三角形は 300 以下に間引いてある
-## (盤面と見た目の山で 1000 枚以上並ぶため)。
+## 表と裏の平らな面、角の面取り、側面の輪を重ねただけの円盤。細かい刻印は
+## 法線マップが受け持つ。盤面と見た目の山で 1000 枚以上並ぶので 300 三角形以下に抑える。
 static func build_mesh() -> Mesh:
-	var source := _source_mesh()
-	var box := source.get_aabb()
-	var factor := Vector3(
-		MedalSpec.DIAMETER / box.size.x,
-		MedalSpec.VISUAL_THICKNESS / box.size.y,
-		MedalSpec.DIAMETER / box.size.z
-	)
-	var xform := Transform3D(Basis.from_scale(factor), -box.get_center() * factor)
+	var half := MedalSpec.VISUAL_THICKNESS * 0.5
+	var inner := MedalSpec.RADIUS - MedalSpec.CHAMFER
+	var shoulder := half - MedalSpec.CHAMFER
 	var tool := SurfaceTool.new()
-	tool.append_from(source, 0, xform)
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# [半径, 高さ, 法線の外向きの成分, 法線の上向きの成分]。上の面から側面を通って下の面まで。
+	var rings := [
+		[0.0, half, 0.0, 1.0],
+		[inner, half, 0.0, 1.0],
+		[MedalSpec.RADIUS, shoulder, 1.0, 0.0],
+		[MedalSpec.RADIUS, -shoulder, 1.0, 0.0],
+		[inner, -half, 0.0, -1.0],
+		[0.0, -half, 0.0, -1.0],
+	]
+	for ring: Array in rings:
+		for side in MESH_SIDES + 1:
+			var angle := TAU * side / MESH_SIDES
+			var out := Vector2(cos(angle), sin(angle))
+			var spread := out * float(ring[0])
+			tool.set_normal(Vector3(out.x * ring[2], ring[3], out.y * ring[2]))
+			tool.set_tangent(Plane(1.0, 0.0, 0.0, 1.0))
+			tool.set_uv(Vector2(0.5, 0.5) + spread / MedalSpec.DIAMETER)
+			tool.add_vertex(Vector3(spread.x, ring[1], spread.y))
+	for ring in rings.size() - 1:
+		for side in MESH_SIDES:
+			var a := ring * (MESH_SIDES + 1) + side
+			var b := a + MESH_SIDES + 1
+			# 中心の輪は 1 点に潰れているので、片方の三角形は面積が無い。
+			if ring > 0:
+				for index: int in [a, b, a + 1]:
+					tool.add_index(index)
+			if ring < rings.size() - 2:
+				for index: int in [b, b + 1, a + 1]:
+					tool.add_index(index)
 	return tool.commit()
 
 
-## 真鍮メッキのメダル。金属らしさは反射環境(SceneEnvironment)に依存する。
-## 反射源が無い場所でこのマテリアルを使うと真っ黒に潰れる。
-##
-## 色は手で詰めたもの。Tripo のテクスチャの色は暗すぎるので使わず、
-## 刻印の凹凸だけを法線マップから借りる。
+## 白銅色のメダル。実機の写真はどれも銀色だった(docs/cabinet-look-design.md)。
+## 金属らしさは反射環境(SceneEnvironment)に依存し、反射源が無い場所では真っ黒に潰れる。
 static func build_material() -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color(0.78, 0.63, 0.31)
-	material.metallic = 0.90
-	# 鏡面を抑える。実機のメダルは擦れて曇っており、鏡ではない。
-	# ここを magnify すると、盤面いっぱいのメダルが照明を返して白く飛ぶ。
-	material.metallic_specular = 0.35
-	material.roughness = 0.44
-	var source := _source_mesh().surface_get_material(0) as BaseMaterial3D
-	if source != null and source.normal_texture != null:
-		material.normal_enabled = true
-		material.normal_texture = source.normal_texture
+	material.albedo_color = Color(0.60, 0.55, 0.49)
+	# 谷に汚れが溜まった絵。これが無いと、寄ったときに刻印が読めない。
+	material.albedo_texture = load(TEXTURES + "medal_albedo.jpg")
+	material.metallic = 1.0
+	material.metallic_specular = 0.5
+	# 擦り傷の入った絵を粗さに使う。刻印の角だけが光を返し、谷は暗く残る。
+	material.roughness = 0.8
+	material.roughness_texture = load(TEXTURES + "medal_rough.jpg")
+	material.normal_enabled = true
+	material.normal_texture = load(TEXTURES + "medal_normal.png")
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	return material
-
-
-static func _source_mesh() -> Mesh:
-	var model := (load(PropModels.MEDAL) as PackedScene).instantiate()
-	var visual := model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
-	var mesh := visual.mesh
-	model.free()
-	return mesh
 
 
 static func build_physics_material() -> PhysicsMaterial:

@@ -8,8 +8,7 @@ extends RefCounted
 ## 盤の区画には数字を書かない。存在しない抽選の数字を出すのは、
 ## 設計書 1 章が禁じている「嘘の情報」になる。
 
-const ART_DRUM := "res://assets/textures/cabinet/drum.jpg"
-const ART_WHEEL := "res://assets/textures/cabinet/wheel.jpg"
+const ART_DRUM := "res://assets/textures/cabinet/drum.png"
 const LED_PITCH := 0.42
 const LED_RADIUS := 0.10
 
@@ -29,14 +28,13 @@ static func build(parent: Node3D, station_count: int) -> void:
 	)
 
 	var band := apothem * PusherSpec.TOWER_BAND_WIDTH
-	_wrapped(
+	_drum(
 		parent,
 		"TowerBand",
-		band,
+		Vector2(band, band),
 		PusherSpec.TOWER_BAND_Y_BOTTOM,
 		PusherSpec.TOWER_BAND_Y_TOP,
-		ART_WHEEL,
-		6.4
+		LightPalette.ice(PusherDress.VIOLET, PusherDress.BLUE, 1.6, Vector2(150.0, 34.0), 0.5)
 	)
 	_rim(parent, "BandRimBottom", band, PusherSpec.TOWER_BAND_Y_BOTTOM)
 	_rim(parent, "BandRimTop", band, PusherSpec.TOWER_BAND_Y_TOP)

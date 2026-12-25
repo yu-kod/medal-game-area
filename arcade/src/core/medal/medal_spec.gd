@@ -33,6 +33,8 @@ const SIDES := 16
 const RADIUS := DIAMETER_MM * MM * 0.5
 const DIAMETER := DIAMETER_MM * MM
 const VISUAL_THICKNESS := THICKNESS_MM * MM
+## 縁の面取り(描画だけ)。実物で 0.3mm。
+const CHAMFER := 0.3 * MM
 const COLLISION_THICKNESS := VISUAL_THICKNESS * COLLISION_THICKNESS_FACTOR
 
 ## 実寸の真鍮メダルの質量から出す。

@@ -72,23 +72,20 @@ static func decor_rounded(
 	)
 
 
-## 金の額に入った印刷パネル。手前(+z)を向く。
+## 金の額に入った印刷パネル。face は印刷の素材。手前(+z)を向く。
 static func framed_art(
 	parent: Node3D,
 	label: String,
 	low: Vector2,
 	high: Vector2,
 	z: float,
-	path: String,
-	glow: float,
+	face: Material,
 	frame := 0.12
 ) -> void:
 	var quad := QuadMesh.new()
 	quad.size = high - low
 	var center := (low + high) * 0.5
-	decor_mesh(
-		parent, label, quad, Vector3(center.x, center.y, z + 0.02), SurfacePalette.art(path, glow)
-	)
+	decor_mesh(parent, label, quad, Vector3(center.x, center.y, z + 0.02), face)
 	var gold := SurfacePalette.gold()
 	var back := z - 0.02
 	var front := z + frame * 0.8
@@ -102,6 +99,28 @@ static func framed_art(
 		var b: Vector2 = edge[2]
 		var bar := AABB(Vector3(a.x, a.y, back), Vector3(b.x - a.x, b.y - a.y, front - back))
 		decor_rounded(parent, label + "Frame" + str(edge[0]), bar, frame * 0.5, gold)
+
+
+## 4 隅を張る 1 枚の板。corners は左下から反時計回りで、UV もその順に張る。
+static func sheet(corners: PackedVector3Array) -> ArrayMesh:
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# 細かく割る。4 隅は同じ平面に無いので、2 枚の三角形だと折れ目が見える。
+	var steps := 8
+	for row in steps + 1:
+		for column in steps + 1:
+			var u := float(column) / steps
+			var v := float(row) / steps
+			tool.set_uv(Vector2(u, 1.0 - v))
+			tool.add_vertex(corners[0].lerp(corners[1], u).lerp(corners[3].lerp(corners[2], u), v))
+	for row in steps:
+		for column in steps:
+			var a := row * (steps + 1) + column
+			var b := a + steps + 1
+			for index: int in [a, b, a + 1, a + 1, b, b + 1]:
+				tool.add_index(index)
+	tool.generate_normals()
+	return tool.commit()
 
 
 ## 当たり判定を持たない飾りのメッシュ。

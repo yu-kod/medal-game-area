@@ -44,13 +44,13 @@ static func build(parent: Node3D, place: AABB) -> void:
 
 
 static func _build_body(root: Node3D, half: float, size: Vector3) -> void:
-	var pearl := SurfacePalette.pearl()
+	var shell := SurfacePalette.cabinet_frame()
 	PropBuilder.decor_rounded(
 		root,
 		"Wall",
 		AABB(Vector3(-half, 0.0, 0.0), Vector3(half * 2.0, size.y - 2.4, WALL_DEPTH)),
 		0.25,
-		pearl
+		shell
 	)
 	# 卓の下。足元は引っ込める。
 	PropBuilder.decor_rounded(
@@ -61,7 +61,7 @@ static func _build_body(root: Node3D, half: float, size: Vector3) -> void:
 			Vector3(half * 2.0 - 0.4, DESK_Y_BOTTOM - 0.7, size.z - WALL_DEPTH - 0.3)
 		),
 		0.12,
-		pearl
+		shell
 	)
 	PropBuilder.framed_art(
 		root,
@@ -69,8 +69,7 @@ static func _build_body(root: Node3D, half: float, size: Vector3) -> void:
 		Vector2(-5.2, 1.0),
 		Vector2(5.2, DESK_Y_BOTTOM - 0.3),
 		size.z - 0.5,
-		ART_FRONT,
-		0.5,
+		SurfacePalette.art(ART_FRONT, 0.35),
 		0.14
 	)
 
@@ -79,7 +78,9 @@ static func _build_screen(root: Node3D, center_y: float) -> void:
 	var half_height := SCREEN_HALF_WIDTH / SCREEN_ASPECT
 	var low := Vector2(-SCREEN_HALF_WIDTH, center_y - half_height)
 	var high := Vector2(SCREEN_HALF_WIDTH, center_y + half_height)
-	PropBuilder.framed_art(root, "RaceScreen", low, high, WALL_DEPTH, ART_SCREEN, 0.7, 0.24)
+	PropBuilder.framed_art(
+		root, "RaceScreen", low, high, WALL_DEPTH, SurfacePalette.art(ART_SCREEN, 0.7), 0.24
+	)
 	_led_frame(root, "ScreenLeds", low, high, 0.12, WALL_DEPTH + 0.2)
 
 
@@ -97,9 +98,11 @@ static func _build_marquee(root: Node3D, top: float) -> void:
 			Vector3(high.x - low.x + pad * 2.0, high.y - low.y + pad * 2.0, front - 0.3)
 		),
 		0.25,
-		SurfacePalette.pearl()
+		SurfacePalette.cabinet_frame()
 	)
-	PropBuilder.framed_art(root, "MarqueeArt", low, high, front, ART_MARQUEE, 1.0, 0.16)
+	PropBuilder.framed_art(
+		root, "MarqueeArt", low, high, front, SurfacePalette.art(ART_MARQUEE, 1.0), 0.16
+	)
 	_led_frame(root, "MarqueeLeds", low, high, 0.08, front + 0.13)
 
 
@@ -113,7 +116,7 @@ static func _build_desk(root: Node3D, half: float, depth: float) -> void:
 			Vector3(half * 2.0, DESK_Y_TOP - DESK_Y_BOTTOM, depth - 0.45)
 		),
 		0.25,
-		SurfacePalette.pearl()
+		SurfacePalette.cabinet_frame()
 	)
 	PropBuilder.beads(
 		root,

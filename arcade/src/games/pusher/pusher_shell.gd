@@ -135,10 +135,10 @@ static func _build_house_lights(parent: Node3D, simulated: bool) -> void:
 	# 重なった中央だけが白く飛ぶ。全体が均一に見える強さで止める。
 	var lamps := [
 		# z 位置, 色, 強さ, 影を落とすか
-		[lower_center + 1.40, Color(0.86, 0.91, 1.0), 1.2, false],
-		[lower_center - 1.40, Color(0.86, 0.91, 1.0), 1.6, simulated],
+		[lower_center + 1.40, Color(1.0, 0.60, 0.30), 1.15, false],
+		[lower_center - 1.40, Color(1.0, 0.66, 0.38), 1.3, simulated],
 		# 奥は電球色を混ぜる。1 色だけだと山が平らに見える(設計書 11 章)。
-		[upper_center, Color(1.0, 0.84, 0.62), 1.8, false],
+		[upper_center, Color(1.0, 0.58, 0.28), 1.7, false],
 	]
 	for index in lamps.size():
 		var entry: Array = lamps[index]
@@ -152,6 +152,8 @@ static func _build_house_lights(parent: Node3D, simulated: bool) -> void:
 		lamp.spot_angle = 74.0
 		# 減衰の指数。小さいほど中心と縁の差が減る。大きいと山の中央だけ白く飛ぶ。
 		lamp.spot_angle_attenuation = 0.25
+		# 真上からの鏡面反射を抑える。残すとメダルの表が一斉に光り、銀が白い紙に見える。
+		lamp.light_specular = 0.35
 		lamp.shadow_enabled = entry[3]
 		lamp.shadow_bias = 0.02
 		parent.add_child(lamp)
@@ -164,7 +166,7 @@ static func _build_house_lights(parent: Node3D, simulated: bool) -> void:
 	wash.position = Vector3(0.0, PusherSpec.GLASS_Y_TOP - 0.30, PusherSpec.BACKBOARD_Z + 2.20)
 	wash.rotation_degrees = Vector3(-32.0, 180.0, 0.0)
 	wash.light_color = Color(0.72, 0.80, 1.0)
-	wash.light_energy = 1.6
+	wash.light_energy = 0.15
 	wash.spot_range = 9.0
 	wash.spot_angle = 66.0
 	wash.spot_angle_attenuation = 0.5
@@ -180,7 +182,7 @@ static func _build_house_lights(parent: Node3D, simulated: bool) -> void:
 	tray_lamp.rotation_degrees = Vector3(-84.0, 0.0, 0.0)
 	tray_lamp.light_color = Color(1.0, 0.90, 0.74)
 	# ステンレスの傾斜に強い光を当てると鏡面が飽和して白い塊になる。弱く広く。
-	tray_lamp.light_energy = 0.7
+	tray_lamp.light_energy = 0.35
 	tray_lamp.spot_range = 6.0
 	tray_lamp.spot_angle = 72.0
 	tray_lamp.spot_angle_attenuation = 0.4

@@ -18,14 +18,10 @@ const CABINET := "res://assets/models/arcade_cabinet.glb"
 const LENDER := "res://assets/models/medal_lender.glb"
 ## 受け皿の脇に置くメダルカップ。
 const CUP := "res://assets/models/medal_cup.glb"
-## 盤面の両脇の棚に立てる金の龍。
-const ORNAMENT := "res://assets/models/golden_dragon.glb"
 ## 島の中央塔の冠に載せる金のメダルの飾り。
 const TOWER_TOPPER := "res://assets/models/tower_topper.glb"
 ## 貸機の隣のメダル計数機。
 const COUNTER := "res://assets/models/medal_counter.glb"
-## メダル 1 枚。MedalGeometry が描画メッシュとマテリアルをここから取る。
-const MEDAL := "res://assets/models/medal.glb"
 
 ## Tripo は前面を +X に向けて書き出す。この座標系では台の前は +Z なので、
 ## Y 軸まわりに -90° 回して前を揃える。

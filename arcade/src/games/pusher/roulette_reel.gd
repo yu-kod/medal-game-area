@@ -23,7 +23,7 @@ const SYMBOL_ART := {
 	Symbol.BLANK_B: preload("res://assets/textures/screen/blank_b.png"),
 	Symbol.BLANK_C: preload("res://assets/textures/screen/blank_c.png"),
 }
-## 画面の地。台の名前とリールの金枠まで描いてある(1024 x 576)。
+## 画面の地。台の名前とリールの金枠まで描いてある(1024 x 768)。
 const BACKGROUND := preload("res://assets/textures/screen/background.jpg")
 const FONT := preload("res://assets/fonts/bungee.woff2")
 
@@ -44,18 +44,18 @@ const STRIP := [
 	Symbol.BIG,
 ]
 
-const CELL_HEIGHT := 104.0
-const DRUM_WIDTH := 210.0
-const DRUM_GAP := 30.0
+const CELL_HEIGHT := 142.0
+const DRUM_WIDTH := 262.0
+const DRUM_GAP := 22.0
 ## 止まるまでに回す周回数。右のドラムほど長く回す。
 const BASE_LAPS := 3
 ## 各ドラムが止まる時刻。回転時間に対する割合。
 ## 左と中を早めに揃えるほど、リーチの間が長く取れる。
 const STOP_AT := [0.34, 0.58, 1.0]
 
-# --- 画面の割り付け(VIEW_SIZE = 1024 x 576 が前提) ---
-const HEADER_HEIGHT := 62.0
-const FOOTER_TOP := 452.0
+# --- 画面の割り付け(VIEW_SIZE = 1024 x 768 が前提) ---
+const HEADER_HEIGHT := 112.0
+const FOOTER_TOP := 622.0
 const MARGIN := 34.0
 
 const COLOR_OUTLINE := Color(0.10, 0.02, 0.16)
@@ -225,11 +225,11 @@ func _draw_header(bar: Rect2) -> void:
 		state = ["", "SMALL WIN", "BIG WIN", "JACKPOT!!"][_result]
 		lit = true
 	_text(
-		Vector2(bar.end.x - 340.0 - MARGIN, bar.position.y + 42.0),
+		Vector2(bar.end.x - 340.0 - MARGIN, bar.position.y + 66.0),
 		state,
 		HORIZONTAL_ALIGNMENT_RIGHT,
 		340.0,
-		30,
+		40,
 		COLOR_ACCENT if lit else COLOR_DIM
 	)
 
@@ -315,15 +315,15 @@ func _draw_footer(bar: Rect2) -> void:
 ## 保留。溜まっている数だけメダルが点く。実機のランプをそのまま画面に移したもの。
 func _draw_stock(bar: Rect2) -> void:
 	_text(
-		Vector2(MARGIN, bar.position.y + 40.0),
+		Vector2(MARGIN, bar.position.y + 56.0),
 		"STOCK",
 		HORIZONTAL_ALIGNMENT_LEFT,
 		-1,
-		24,
+		30,
 		COLOR_DIM
 	)
 	var pip := 46.0
-	var top := bar.position.y + 54.0
+	var top := bar.position.y + 72.0
 	for index in PusherSpec.STOCK_LAMP_COUNT:
 		var box := Rect2(MARGIN + index * (pip + 4.0), top, pip, pip)
 		draw_circle(box.get_center(), pip * 0.40, Color(COLOR_OUTLINE, 0.85))
@@ -338,7 +338,7 @@ func _draw_payout(bar: Rect2) -> void:
 		return
 	var blink := 0.55 + 0.45 * sin(_pulse * 8.0)
 	_text(
-		Vector2(bar.size.x * 0.5 - 170.0, bar.position.y + 78.0),
+		Vector2(bar.size.x * 0.5 - 170.0, bar.position.y + 100.0),
 		"CALL STAFF" if _needs_staff else "PAYOUT  %d" % _payout_pending,
 		HORIZONTAL_ALIGNMENT_CENTER,
 		340.0,
@@ -351,19 +351,19 @@ func _draw_payout(bar: Rect2) -> void:
 func _draw_credit(bar: Rect2) -> void:
 	var left := bar.end.x - MARGIN - 260.0
 	_text(
-		Vector2(left, bar.position.y + 40.0),
+		Vector2(left, bar.position.y + 56.0),
 		"CREDIT",
 		HORIZONTAL_ALIGNMENT_RIGHT,
 		260.0,
-		24,
+		30,
 		COLOR_DIM
 	)
 	_text(
-		Vector2(left, bar.position.y + 94.0),
+		Vector2(left, bar.position.y + 122.0),
 		str(_credit),
 		HORIZONTAL_ALIGNMENT_RIGHT,
 		260.0,
-		48,
+		62,
 		COLOR_TEXT
 	)
 
