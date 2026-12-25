@@ -41,17 +41,28 @@ func test_nothing_reaches_into_the_playfield() -> void:
 		)
 
 
-func test_side_decks_hide_the_out_chutes() -> void:
-	# 横穴の回収路は店の都合の場所で、客からは見えない。棚で蓋をする。
-	var deck := PusherDressSpec.side_deck_box(1.0)
+func test_side_panels_hide_the_out_chutes() -> void:
+	# 横穴の回収路は店の都合の場所で、客からは見えない。斜めのパネルで蓋をする。
 	var chute_outer := (
 		PusherSpec.LOWER_HALF_WIDTH
 		+ PusherField.WALL_THICKNESS * 2.0
 		+ PusherSpec.OUT_CHUTE_HALF_WIDTH * 2.0
 	)
-	assert_float(deck.position.x).is_less_equal(PusherSpec.WALL_X_INNER + 0.22)
-	assert_float(deck.end.x).is_greater_equal(chute_outer)
-	assert_float(deck.position.y).is_greater_equal(PusherSpec.WALL_TOP_Y)
+	for side in [-1.0, 1.0]:
+		var panel := PusherDressSpec.side_panel(side)
+		assert_float(absf(panel[1].x)).is_less_equal(PusherSpec.WALL_X_INNER + 0.22)
+		for corner in panel:
+			assert_float(corner.y).is_greater_equal(PusherSpec.WALL_TOP_Y)
+			assert_float(absf(corner.x)).is_less(PusherSpec.CABINET_HALF_WIDTH)
+		assert_float(absf(panel[2].x)).is_greater_equal(chute_outer)
+
+
+func test_light_tubes_stay_outside_the_side_walls() -> void:
+	for side in [-1.0, 1.0]:
+		for point in PusherDressSpec.side_tube(side):
+			assert_float(absf(point.x) - PusherDressSpec.TUBE_RADIUS).is_greater(
+				PusherSpec.FIELD_HALF_WIDTH
+			)
 
 
 func test_console_leaves_the_tray_open() -> void:
@@ -67,21 +78,24 @@ func test_console_leaves_the_tray_open() -> void:
 
 func test_marquee_is_above_the_players_sight() -> void:
 	# 盤面を見下ろす画角の上端より上。下げると抽選画面に被る。
-	var box := PusherDressSpec.marquee_box()
+	var low := PusherDressSpec.MARQUEE_Y_BOTTOM
 	var toward := PusherSpec.VIEW_TARGET - PusherSpec.VIEW_EYE
 	var pitch := atan2(toward.y, -toward.z) + deg_to_rad(PusherSpec.VIEW_FOV * 0.5)
-	var sight := PusherSpec.VIEW_EYE.y + tan(pitch) * (PusherSpec.VIEW_EYE.z - box.end.z)
-	assert_float(box.position.y).is_greater(sight)
+	var sight := PusherSpec.VIEW_EYE.y + tan(pitch) * (PusherSpec.VIEW_EYE.z - PusherSpec.GLASS_Z)
+	assert_float(low).is_greater(sight)
 	# 上は中央塔の発光帯を隠さない。
-	assert_float(box.end.y).is_less_equal(PusherSpec.TOWER_BAND_Y_BOTTOM)
+	assert_float(PusherDressSpec.MARQUEE_Y_TOP).is_less_equal(PusherSpec.TOWER_BAND_Y_BOTTOM)
 
 
-func test_screen_is_wide_and_keeps_16_to_9() -> void:
-	# 実機の抽選画面は席の幅いっぱい。縦横比が崩れると中の丸が楕円になる。
+func test_screen_keeps_4_to_3_between_the_columns() -> void:
+	# 縦横比が描画面(RouletteScreen.VIEW_SIZE)と違うと、中の丸が楕円になる。
 	var height := PusherSpec.SCREEN_Y_TOP - PusherSpec.SCREEN_Y_BOTTOM
-	assert_float(PusherSpec.SCREEN_HALF_WIDTH).is_greater(PusherSpec.FIELD_HALF_WIDTH)
-	assert_float(PusherSpec.SCREEN_HALF_WIDTH * 2.0 / height).is_equal_approx(16.0 / 9.0, 0.001)
-	assert_float(PusherSpec.SCREEN_HALF_WIDTH + PusherSpec.SCREEN_BEZEL_MARGIN).is_less(
+	var view := Vector2(RouletteScreen.VIEW_SIZE)
+	assert_float(PusherSpec.SCREEN_HALF_WIDTH * 2.0 / height).is_equal_approx(
+		view.x / view.y, 0.001
+	)
+	# 両脇に光る柱が立つ幅を残す。
+	assert_float(PusherDressSpec.COLUMN_X_INNER + PusherDressSpec.COLUMN_WIDTH).is_less(
 		PusherSpec.GLASS_OPENING_HALF_WIDTH
 	)
 	# 払い出し口と投入口に被らない。

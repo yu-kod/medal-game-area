@@ -36,6 +36,7 @@ func _ready() -> void:
 		stations.append(_make_station(index))
 
 	PusherTower.build(self, station_count)
+	PusherCorner.build(self, station_count)
 
 
 ## 島を step 席ぶん回った先の席。島は輪なので端は反対側につながる。
