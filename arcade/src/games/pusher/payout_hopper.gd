@@ -11,8 +11,7 @@ extends Node3D
 ## そこから何枚取れるかは盤面の形状の仕事になる。
 ## 抽選の確率(Roulette.TABLE)と盤面の形状が、別々の役割のまま噛み合う。
 ##
-## メダルはプールから借りる。プールが尽きているあいだは吐き出しを止めて待つ。
-## 実機のホッパーも、補給が追いつかなければ払い出しが止まる。
+## 送り出しの制御は MedalHopper が持つ。空になると止まり、リフトが補給すると続きを出す。
 
 ## 1 枚出した。音と演出の合図。
 signal dispensed
@@ -20,9 +19,8 @@ signal dispensed
 signal drained
 
 var pool: MedalPool
+var mechanism: MedalHopper
 
-var _queue := 0
-var _timer := 0.0
 var _rng := RandomNumberGenerator.new()
 
 
@@ -30,47 +28,42 @@ static func create(seed_value: int) -> PayoutHopper:
 	var hopper := PayoutHopper.new()
 	hopper.name = "PayoutHopper"
 	hopper._rng.seed = seed_value
+	# 詰まりの乱数は落とす位置の乱数と分ける。混ぜると詰まった回から落ち方まで変わる。
+	hopper.mechanism = MedalHopper.new(
+		MechanismSpec.PAYOUT_CAPACITY, PusherSpec.PAYOUT_INTERVAL, seed_value + 1000
+	)
 	return hopper
 
 
 ## 払い出しを予約する。すぐには出ず、1 枚ずつ間を置いて出ていく。
 func enqueue(count: int) -> void:
-	if count > 0:
-		_queue += count
+	mechanism.request(count)
 
 
 ## まだ出していない枚数。実機の「払い出し中」表示にあたる。
 func pending() -> int:
-	return _queue
+	return mechanism.pending()
 
 
 func _physics_process(delta: float) -> void:
-	if _queue <= 0 or pool == null:
+	if pool == null or not mechanism.tick(delta):
 		return
-	_timer += delta
-	if _timer < PusherSpec.PAYOUT_INTERVAL:
-		return
-	_timer = 0.0
-	if not _dispense_one():
-		# プールが尽きている。予約は残したまま次のフレームを待つ。
-		return
-	_queue -= 1
+	_dispense_one()
 	dispensed.emit()
-	if _queue == 0:
+	if pending() == 0:
 		drained.emit()
 
 
 ## 樋の上へ 1 枚置いて、転がり出すきっかけの初速を与える。
 ## あとは勾配が運ぶ。押し出す機構は作らない。
-func _dispense_one() -> bool:
+func _dispense_one() -> void:
 	var spread := PusherSpec.PAYOUT_PORT_HALF_WIDTH - MedalSpec.RADIUS - 0.02
 	var origin := Vector3(
 		_rng.randf_range(-spread, spread), _spawn_height(), PusherSpec.PAYOUT_SPAWN_Z
 	)
 	var yaw := _rng.randf_range(0.0, TAU)
 	var xform := Transform3D(Basis.from_euler(Vector3(0.0, yaw, 0.0)), origin)
-	var medal := pool.acquire(xform, Vector3(0.0, 0.0, PusherSpec.PAYOUT_SPAWN_SPEED))
-	return medal != null
+	pool.acquire(xform, Vector3(0.0, 0.0, PusherSpec.PAYOUT_SPAWN_SPEED))
 
 
 ## 出す位置での樋の面の高さ。樋の勾配から引く。

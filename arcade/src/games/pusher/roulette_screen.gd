@@ -69,6 +69,11 @@ func set_payout_pending(count: int) -> void:
 	_reel.set_payout_pending(count)
 
 
+## 機械が止まって係員を待っている。
+func set_needs_staff(on: bool) -> void:
+	_reel.set_needs_staff(on)
+
+
 ## モニター本体。黒い額縁に画面を嵌めて、筐体に付いている部品として見せる。
 func _build_monitor(texture: Texture2D) -> void:
 	var height := PusherSpec.SCREEN_Y_TOP - PusherSpec.SCREEN_Y_BOTTOM

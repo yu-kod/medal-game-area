@@ -382,6 +382,7 @@ func _quit_after(seconds: float) -> void:
 					]
 				)
 			)
+			print("       " + station.mechanism_line())
 			get_tree().quit()
 	)
 
