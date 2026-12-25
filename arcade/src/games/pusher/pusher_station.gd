@@ -107,6 +107,10 @@ const WARMUP_SHARES := [0.55, 0.15, 0.15, 0.15]
 var roulette: Roulette
 var screen: RouletteScreen
 var hopper: PayoutHopper
+## 投入用のホッパー。投入口(EntryRails.LEFT / RIGHT)ごとに 1 台。
+var feeders := {}
+## 落ちたメダルを回収して、ホッパーへ戻すリフト。
+var lift: MedalLift
 
 var chucker_count := 0
 ## 抽選が当てた枚数。**手取りではなく、ホッパーが盤面へ出した枚数**。
@@ -205,6 +209,7 @@ func _ready() -> void:
 
 	_build_sinks()
 	_build_lottery()
+	_build_mechanism()
 	# 盤面は暖機で作る。止めた盤の上へ降らせて、積もってから 1 往復させる。
 	plate.running = false
 	_on_medals_changed(wallet.medals())
@@ -245,22 +250,20 @@ func view_anchor() -> Transform3D:
 	)
 
 
-## メダルを 1 枚投入する。手持ちが無ければ何も起きない。
+## メダルを 1 枚投入する。手持ちが無いか、投入口が閉じていれば何も起きない。
+##
+## 投入口のセンサーが数えると、その側のホッパーが 1 枚を盤面へ送り出す。
+## 盤面に出るのはモーターが回り出したあとなので、ごくわずかに遅れる。
 ##
 ## lane の符号が左右どちらの投入口かを表す。
 ## 投入そのものが押し出しの動力源なので、「場が満ちたら止める」判定は入れない。
 func insert_medal(lane := 0.0) -> bool:
 	if not simulated:
 		return false
-	if not stake.charge(wallet):
-		return false
 	var side := EntryRails.LEFT if lane < 0.0 else EntryRails.RIGHT
-	# プールが尽きたときだけは投入できない。ここに来るのは設定ミス。
-	var lean := _rng.randf_range(-PusherSpec.RAIL_SPAWN_LEAN, PusherSpec.RAIL_SPAWN_LEAN)
-	var medal := pool.acquire(rails.spawn_transform(side, lean), rails.spawn_velocity(side))
-	if medal == null:
-		stake.credit(wallet, 1)
+	if _is_locked_out(side) or not stake.charge(wallet):
 		return false
+	feeders[side].request(1)
 	insert_count += 1
 	_payout_at_insert.append(payout_count)
 	if _payout_at_insert.size() > RTP_WINDOW:
@@ -268,6 +271,39 @@ func insert_medal(lane := 0.0) -> bool:
 	medals_consumed.emit(1)
 	medal_inserted.emit()
 	return true
+
+
+## ロックアウトピンが投入口を閉じているか。
+## 盤面の準備中、ホッパーの異常中、送り出し待ちが溜まったときに閉じる。
+func _is_locked_out(side: int) -> bool:
+	var feeder: MedalHopper = feeders[side]
+	return (
+		_warmup != Warmup.READY
+		or feeder.state() == MedalHopper.State.FAULT
+		or feeder.pending() >= MechanismSpec.LOCKOUT_PENDING
+	)
+
+
+## どれかのホッパーが自分では直せない詰まりで止まっているか。
+func needs_staff() -> bool:
+	return lift.hoppers.any(
+		func(unit: MedalHopper) -> bool: return unit.state() == MedalHopper.State.FAULT
+	)
+
+
+## 検証用の計器に出す、機械の中の枚数。
+func mechanism_line() -> String:
+	return (
+		"機械の中  左 %d  右 %d  払い出し %d  タンク %d  リフト%s%s"
+		% [
+			feeders[EntryRails.LEFT].stock(),
+			feeders[EntryRails.RIGHT].stock(),
+			hopper.mechanism.stock(),
+			lift.tank(),
+			"運転" if lift.running() else "停止",
+			"  異常" if needs_staff() else "",
+		]
+	)
 
 
 ## 起動からの通算払出率。投入 1 枚あたり何枚返ってきたか。
@@ -299,8 +335,11 @@ func _physics_process(delta: float) -> void:
 		_advance_warmup(delta)
 		return
 
+	_advance_mechanism(delta)
+
 	# 払い出し中の残り枚数を画面に出す。実機の「PAYOUT」表示にあたる。
 	screen.set_payout_pending(hopper.pending())
+	screen.set_needs_staff(needs_staff())
 
 	if not demo_running:
 		return
@@ -402,6 +441,33 @@ func _build_lottery() -> void:
 	roulette.spin_finished.connect(_on_spin_finished)
 
 
+## 投入用のホッパーと、回収したメダルを戻すリフト。
+##
+## 盤面に出ていないメダル(プールの待機ぶん)が、そのまま機械の中の枚数になる。
+## 増えも減りもしない。盤面に多く載っているほど、機械の中は薄くなる。
+func _build_mechanism() -> void:
+	for side in [EntryRails.LEFT, EntryRails.RIGHT]:
+		feeders[side] = MedalHopper.new(
+			MechanismSpec.FEED_CAPACITY,
+			MechanismSpec.FEED_INTERVAL,
+			72001 + station_index * 2 + maxi(side, 0)
+		)
+	lift = MedalLift.new([feeders[EntryRails.LEFT], feeders[EntryRails.RIGHT], hopper.mechanism])
+
+
+func _advance_mechanism(delta: float) -> void:
+	lift.tick(delta)
+	for side: int in feeders:
+		if feeders[side].tick(delta):
+			_launch(side)
+
+
+## ホッパーから出た 1 枚をレールに乗せる。
+func _launch(side: int) -> void:
+	var lean := _rng.randf_range(-PusherSpec.RAIL_SPAWN_LEAN, PusherSpec.RAIL_SPAWN_LEAN)
+	pool.acquire(rails.spawn_transform(side, lean), rails.spawn_velocity(side))
+
+
 ## 抽選の結果が出た。当たっていればホッパーに払い出しを予約する。
 ##
 ## クレジットには足さない。メダルは画面の下の口から実物として上段へ出てきて、
@@ -472,6 +538,7 @@ func _finish_warmup() -> void:
 	demo_fires = 0
 	physics_seconds = 0.0
 	_payout_at_insert.clear()
+	lift.load_medals(pool.idle_count())
 	warmed_up.emit()
 
 
@@ -519,7 +586,9 @@ func _flush_pending_releases() -> void:
 	if _pending_release.is_empty():
 		return
 	for medal in _pending_release:
-		pool.release(medal)
+		# 暖機中のぶんは、終わったときにまとめて積む(_finish_warmup)。
+		if pool.release(medal) and _warmup == Warmup.READY:
+			lift.recover(1)
 	_pending_release.clear()
 	_pending_ids.clear()
 
