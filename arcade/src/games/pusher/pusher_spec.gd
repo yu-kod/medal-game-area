@@ -482,7 +482,7 @@ const STATION_COUNT_4 := 4
 const STATION_COUNT_6 := 6
 const DEFAULT_STATION_COUNT := STATION_COUNT_4
 
-## 中央塔。下から、抽選盤の帯・台名の胴・冠。席の看板(PusherDressSpec.MARQUEE_Y_TOP)より上に出す。
+## 中央塔。下から、抽選盤の帯・絵の胴・冠。席の看板(PusherDressSpec.MARQUEE_Y_TOP)より上に出す。
 ## 冠の頂点で店の床から 2660mm ＝ 天井(3160mm)まであと 500mm。
 const TOWER_BAND_Y_BOTTOM := 8.2
 const TOWER_BAND_Y_TOP := 10.6
